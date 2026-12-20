@@ -88,6 +88,12 @@ table.rows input[data-f$=".n"],table.rows input[data-f$=".on"]{text-align:left;m
 .rk{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:10px;border:1px solid currentColor}.rk-normeis{color:#0b6b2f}.rk-rekenmethode{color:#1f5fb0}.rk-richtwaarde,.rk-fabrikantgegeven,.rk-eigen{color:#8a5a00}.rk-aanname{color:#b3261e}.rk-niet{color:#5d6470}
 .note{font-size:13px;color:var(--mut);border-left:3px solid var(--yel);padding:4px 10px;margin:10px 0}
 </style>
+<style>
+.kopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:16px}.kopts .card{margin:0}
+.kopt h3{display:flex;align-items:baseline;gap:8px}.kopt .cno{flex:none;min-width:22px;margin:0;color:var(--s1)}.kopt h4{font-size:13px;color:var(--mut);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+.kl{list-style:none;margin:0;padding:0;font-size:14px}.kl li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:3px 0}.kl li span{font-weight:800}
+table.kt th,table.kt td{text-align:left;vertical-align:top}table.kt td:first-child{font-weight:600}
+</style>
 <main id="app" class="wrap"></main>
 
 <style>
@@ -1170,7 +1176,7 @@ function eliBox(c,sel,seen){const L=ELI[c.type]||[],on=L.filter(([k,,f])=>f&&sel
 
 /* ================= PAGINA'S ================= */
 const app=$('#app');
-function tabs(active){const T=[['start','Start'],['projecten','Projecten'],'|',...TYPES.map(t=>['m-'+t,MOD[t].short]),'|',['bib-mat','Bibliotheek'],['bedrijven','Bedrijven'],['sync','Sync']];
+function tabs(active){const T=[['start','Start'],['projecten','Projecten'],'|',...TYPES.map(t=>['m-'+t,MOD[t].short]),'|',['keuzes','Ontwerpkeuzes'],['bib-mat','Bibliotheek'],['bedrijven','Bedrijven'],['sync','Sync']];
  $('#tabs').innerHTML=T.map(t=>t==='|'?'<span class="sep"></span>':`<a href="#${t[0]}" class="${active===t[0]?'on':''}">${t[1]}</a>`).join('');
  $('#ctx').innerHTML=`<option value="">Losse berekeningen (14 dagen)</option>${DB.projects.map(p=>`<option value="${p.id}"${STATE.ctx===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}`}
 const coOpts=sel=>DB.companies.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.naam)}</option>`).join('');
@@ -1197,13 +1203,13 @@ function pProject(id){const p=findProj(id);if(!p)return notFound();STATE.ctx=p.i
 
 function pModule(type){const m=MOD[type];if(!m)return notFound();tabs('m-'+type);const p=STATE.ctx?findProj(STATE.ctx):null,list=(p?p.calcs:DB.scratch).filter(c=>c.type===type);
  app.innerHTML=`<div class="head"><div><h1>${m.name}</h1><p class="hint" style="margin:0;max-width:70ch">${esc(m.desc)}</p></div><div class="acts"><button class="pri" data-new="${type}">Nieuwe berekening ${p?'in project':'(los)'}</button></div></div>
- ${sec(p?`In project: ${esc(p.name)}`:'Losse berekeningen',`<div class="list">${list.map(c=>calcItem(c,p)).join('')||'<p class="hint">Nog geen berekeningen van dit type in deze werkruimte. Kies rechtsboven een andere werkruimte of maak een nieuwe aan.</p>'}</div>`)}`}
+ ${sec(p?`In project: ${esc(p.name)}`:'Losse berekeningen',`<div class="list">${list.map(c=>calcItem(c,p)).join('')||'<p class="hint">Nog geen berekeningen van dit type in deze werkruimte. Kies rechtsboven een andere werkruimte of maak een nieuwe aan.</p>'}</div>`)}${keuzeLinks(type)}`}
 
 function pCalc(id){const f=findCalc(id);if(!f)return notFound();const {c,p}=f,m=MOD[c.type];STATE.ctx=p?p.id:'';tabs('m-'+c.type);
  CUR={c,p,mod:m,el:null};
  app.innerHTML=`<div class="crumb">${p?`<a href="#p-${p.id}">${esc(p.name)}</a>`:`<a href="#start">Losse berekening</a> · bewaard tot ${until(c)}`} · ${esc(m.name)}</div>
  <div class="head"><input class="ttl" data-title value="${esc(c.title)}" aria-label="Titel berekening"><div class="acts"><button class="pri" data-go="r-c-${c.id}">Rapport</button><button data-dup="${c.id}">Dupliceren</button><select data-move aria-label="Verplaats naar" style="width:auto;min-height:44px"><option value="">Verplaats naar…</option>${p?'<option value="-">Losse berekeningen</option>':''}${DB.projects.filter(x=>!p||x.id!==p.id).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button data-arm="delcalc:${c.id}">Verwijderen</button></div></div>
- ${p?'':`<p class="note">Losse berekening: bewaard tot ${until(c)}. Verplaats hem naar een project om hem blijvend te bewaren en waarden te kunnen koppelen.</p>`}<div id="calc"></div>`;
+ ${p?'':`<p class="note">Losse berekening: bewaard tot ${until(c)}. Verplaats hem naar een project om hem blijvend te bewaren en waarden te kunnen koppelen.</p>`}${keuzeLinks(c.type,1)}<div id="calc"></div>`;
  renderCalcBody()}
 function renderCalcBody(){const el=$('#calc');if(!el||!CUR)return;CUR.el=el;el.innerHTML=CUR.mod.view(CUR.c);CUR.mod.update(el,CUR.c)}
 
@@ -1259,10 +1265,226 @@ function pReport(kind,id){let p,calcs,title;if(kind==='p'){p=findProj(id);if(!p)
 
 const notFound=()=>{tabs('');app.innerHTML=sec('Niet gevonden','<p>Dit item bestaat niet (meer). <a href="#start">Naar start</a></p>')};
 
+/* ================= ONTWERPKEUZES (keuzes, gevolgen, alternatieven) ================= */
+/* Elk onderwerp: vraag, opties (wanneer, voor, tegen, wat je dan moet regelen), keten oorzaak > gevolg > maatregel,
+   alternatieven en aannames. Inhoud is algemene engineeringpraktijk; normverwijzingen altijd toetsen aan de geldende editie. */
+const KEUZES=[
+{id:'koeling',cat:'Motor & aggregaat',mods:['set','frame'],t:'Koeling van de motor of het aggregaat',v:'Watergekoeld of luchtgekoeld, en waar gaat de warmte heen?',
+ intro:'Ongeveer een kwart tot een derde van de brandstofenergie gaat naar het koelwater, een derde naar de uitlaat en 5 tot 10 % straalt de ruimte in. De koelkeuze bepaalt hoeveel lucht door de ruimte moet, hoe groot de roosters worden, hoeveel geluid er naar buiten gaat en wat er gebeurt als iets uitvalt.',
+ opts:[
+  {n:'Radiator op de motor (ventilator in de ruimte)',when:'Standaard aggregaat of pompset tot enkele honderden kW, ruimte aan een buitengevel.',
+   pro:['Compact en goedkoop; alles op één frame en door de fabrikant getest.','De ventilator draait mee met de motor: geen externe voeding nodig.','Koelt ook de ruimte: de radiatorlucht neemt de stralingswarmte mee.'],
+   con:['Zeer grote luchtstroom door de ruimte, dus grote in- en uitlaatroosters.','De ventilator heeft weinig tegendruk over (vaak maar ca. 125 Pa): lange kanalen of fijne roosters zijn niet mogelijk.','Geluid van ventilator en motor gaat direct via de roosters naar buiten.','Kans op terugslag (warme lucht weer aangezogen) als in- en uitlaat dicht bij elkaar zitten.'],
+   dan:['Uitblaaskanaal van radiator naar gevel met een flexibel stuk (trillingen) en zo kort mogelijk.','Inlaatrooster aan de achterzijde van de motor, uitlaat aan de radiatorzijde: lucht stroomt langs de motor.','Zelfsluitende of gemotoriseerde jaloezieën die openen bij starten, met storingsmelding.','Vorst: blokverwarming en jaloezieën dicht bij stilstand.','Tegendruk van roosters, kanaal en geluiddempers optellen en toetsen aan de opgave van de fabrikant.']},
+  {n:'Losse radiator buiten of op het dak (remote radiator)',when:'Ruimte zonder bruikbare buitengevel, strenge geluidseisen of een kelderopstelling.',
+   pro:['Veel minder lucht door de ruimte: alleen ventilatie voor stralingswarmte en verbrandingslucht.','Geluid van de koelventilator buiten en vaak verder weg van de buren.'],
+   con:['Elektrische ventilatoren hebben voeding nodig: valt die uit, dan oververhit de motor.','Lange koelwaterleidingen: extra pomp, expansievat, ontluchting en lekrisico.','Statische hoogte boven de motor is begrensd (motorpomp en drukdop); soms een tussenwarmtewisselaar nodig.'],
+   dan:['Ventilatoren voeden vanuit de set zelf of van een gegarandeerde voeding; bij een brandpomp nagaan of dit is toegestaan (zie aannames).','Koelwaterleiding dimensioneren op debiet en drukverlies; ontluchting op het hoogste punt.','Antivries/glycol en de daarbij lagere koelcapaciteit meenemen.','Ruimte alsnog ventileren voor stralingswarmte en verbrandingslucht.']},
+  {n:'Warmtewisselaar met (bluswater)koeling',when:'Dieselbrandpomp volgens NFPA 20 (gebruikelijke uitvoering), of waar koelwater beschikbaar is.',
+   pro:['Bij een brandpomp: koelwater komt uit de pomp zelf, dus geen ventilator of externe voeding nodig.','Kleine luchtstroom door de ruimte.','Stil.'],
+   con:['Koelwater wordt meestal geloosd: afvoer nodig voor het volle koeldebiet.','Vuil water: zeef nodig, en de warmtewisselaar kan vervuilen.','Ruimte moet nog steeds de stralingswarmte kwijt.'],
+   dan:['Koelwaterkring met afsluiters, zeef, drukregelaar, magneetklep en bypass volgens de motorleverancier.','Afvoer of terugvoer van het koelwater naar de tank, met zichtbare uitloop.','Ventilatie op stralingswarmte en verbrandingslucht.']},
+  {n:'Luchtgekoelde motor',when:'Kleine motoren, of plaatsen waar geen koelvloeistof gewenst is.',
+   pro:['Geen koelvloeistof, slangen of radiator: minder onderhoud en geen lekken.','Geen bevriezing van koelwater.'],
+   con:['Hogere geluidsniveaus en hogere temperatuur van de motor.','Grote luchtstroom die direct over de motor moet: zelfde roosteropgave als een radiator.','Beperkt aanbod in groter vermogen; voor brandpompen zelden als gelist product leverbaar.'],
+   dan:['Koellucht direct over de motor en weer afvoeren via kanaal; geen terugslag.','Geluidsdempende roosters, rekening houdend met de toegestane tegendruk.']}],
+ keten:[['Radiator op de motor','Grote luchtstroom door de ruimte','Roosters op luchtsnelheid (ca. 2 tot 2,5 m/s vrije doorlaat) en regenbestendig ontwerpen'],
+  ['Roosters met geluiddempers','Extra tegendruk voor de ventilator','Tegendruk optellen; groter rooster of een ventilator met meer opvoerhoogte'],
+  ['Remote radiator met e-ventilator','Afhankelijk van externe voeding','Voeding vanuit de set of gegarandeerd; alarm op ventilatorstoring'],
+  ['Warmtewisselaar op bluswater','Continu waterverlies tijdens draaien','Afvoer dimensioneren en meenemen in de waterbalans van de tank'],
+  ['Alle varianten','Stralingswarmte in de ruimte','Ventilatie Q = P / (ρ · cp · ΔT), bv. 20 kW bij ΔT 10 K geeft ca. 1,7 m³/s']],
+ alt:['Hybride: warmtewisselaar met een kleine radiator als reserve.','Koeltoren of koelwater uit een proceskring (alleen bij betrouwbare beschikbaarheid).','Containeroplossing met eigen koeling en ventilatie, buiten geplaatst.'],
+ aannames:['Warmteverdeling over koelwater, uitlaat en straling is indicatief; neem de waarden van het motordatablad.','Bij een dieselbrandpomp vraagt NFPA 20 een motor die zelfstandig blijft draaien. Een remote radiator met externe voeding past daar meestal niet; toets aan de geldende editie en de verzekeraar.']},
+
+{id:'ventilatie',cat:'Motor & aggregaat',mods:['set'],t:'Ventilatie van de machinekamer',v:'Natuurlijke of mechanische ventilatie, en hoe groot?',
+ intro:'De ruimte moet verbrandingslucht leveren en de stralingswarmte van motor, uitlaat en generator afvoeren. Te weinig lucht geeft vermogensverlies (derating) en te hoge temperaturen voor elektronica en kabels.',
+ opts:[
+  {n:'Natuurlijke ventilatie via roosters',when:'Elektrische pomp of kleine diesel; buitengevel beschikbaar.',
+   pro:['Geen bewegende delen of voeding.','Goedkoop.'],con:['Afhankelijk van wind en temperatuur; weinig zekerheid in de zomer.','Grote roosters nodig.'],
+   dan:['Inlaat laag, uitlaat hoog en aan de tegenoverliggende zijde.','Controle op maximale ruimtetemperatuur in de zomer.']},
+  {n:'Mechanische ventilatie',when:'Diesel met warmtewisselaar of remote radiator, kelderruimte, of hoge warmtelast.',
+   pro:['Voorspelbare luchtstroom.','Kleinere roosters mogelijk.'],con:['Voeding en regeling nodig, en storing betekent oververhitting.','Geluid en onderhoud.'],
+   dan:['Ventilator starten met de motor en voeden van een gegarandeerde voeding.','Storingsmelding en temperatuurbewaking in de ruimte.']},
+  {n:'Ventilatie door de radiatorventilator',when:'Radiator op de motor.',
+   pro:['Geen aparte ventilator nodig.'],con:['Werkt alleen als de motor draait; bij stilstand is extra (kleine) ventilatie nodig tegen opwarming en condens.'],
+   dan:['Stilstandventilatie of verwarming tegen condens.']}],
+ keten:[['Te weinig verbrandingslucht','Onderdruk in de ruimte, vermogensverlies en roet','Inlaat berekenen op verbrandingslucht plus koellucht'],
+  ['Hoge inlaattemperatuur','Derating van de motor (NFPA 20: 1 % per 5,6 °C boven 25 °C)','Koelste lucht aanzuigen (noordzijde, laag), uitlaat ver van inlaat'],
+  ['Onderdruk','Deuren lastig te openen, rookgassen terug de ruimte in','Inlaatoppervlak groter dan uitlaat']],
+ alt:['Motor met eigen verbrandingsluchtkanaal van buiten.','Opstelling in een buitencontainer.'],
+ aannames:['Derating volgens NFPA 20 voor dieselbrandpompen; andere toepassingen volgen ISO 3046 of het motordatablad.']},
+
+{id:'uitlaat',cat:'Motor & aggregaat',mods:['set'],t:'Uitlaatsysteem',v:'Door de gevel of door het dak, demper binnen of buiten?',
+ intro:'Het uitlaatsysteem moet de rookgassen veilig afvoeren met een tegendruk die binnen de opgave van de motor blijft, zonder krachten op de turbo.',
+ opts:[
+  {n:'Horizontaal door de gevel',when:'Laagbouw, geen gevoelige buren of luchtinlaten in de buurt.',pro:['Korte leiding, lage tegendruk.','Eenvoudige montage.'],
+   con:['Rookgassen en geluid op mensniveau.','Kans dat rookgas terug in luchtinlaten komt.'],dan:['Uitmonding weg van roosters, ramen en deuren; regenkap of schuin afgesneden.']},
+  {n:'Verticaal door het dak',when:'Gevoelige omgeving of hoge gebouwen.',pro:['Rookgas en geluid hoog weg.'],con:['Lange leiding: meer tegendruk, gewicht en uitzetting.','Dakdoorvoer brandwerend en waterdicht maken.'],
+   dan:['Tegendruk berekenen (bochten, demper, lengte).','Vaste punten, geleiding en compensatoren voor uitzetting.','Condensaatafvoer op het laagste punt.']},
+  {n:'Geluiddemper binnen',when:'Weinig ruimte buiten.',pro:['Demper beschermd tegen weer.'],con:['Veel extra warmte in de ruimte (isoleren).','Gewicht hangt aan het gebouw.'],dan:['Demper en leiding isoleren; ophanging berekenen.']},
+  {n:'Geluiddemper buiten',when:'Standaard waar mogelijk.',pro:['Minder warmte in de ruimte.'],con:['Corrosie en regenwater.'],dan:['RVS of aluminium coating; afwatering.']}],
+ keten:[['Te hoge tegendruk','Vermogensverlies, hoge uitlaattemperatuur, schade aan turbo','Diameter vergroten of minder bochten; toetsen aan motordatablad'],
+  ['Stijve leiding direct op de motor','Trillingen en uitzetting breken het spruitstuk of de turbo','Flexibele uitlaatslang direct op de motor; leiding los van de motor ondersteunen'],
+  ['Warme leiding in de ruimte','Hoge ruimtetemperatuur en brandgevaar','Isoleren; afstand tot brandbare delen en kabels']],
+ alt:['Gecombineerde demper met vonkenvanger bij brandgevaarlijke omgeving.'],aannames:['Toegestane tegendruk en uitlaatdebiet staan op het motordatablad.']},
+
+{id:'brandstof',cat:'Motor & aggregaat',mods:['set'],t:'Brandstoftank',v:'Dagtank in het grondframe of een losse tank?',
+ intro:'De tank bepaalt de looptijd, de brandveiligheid van de ruimte en hoe de brandstof bij de motor komt.',
+ opts:[
+  {n:'Dagtank in het grondframe',when:'Aggregaten met korte looptijd, compacte opstelling.',pro:['Compact; door de leverancier gemonteerd.','Korte leidingen.'],
+   con:['Beperkte inhoud.','Brandstof direct onder de motor; warmte en trillingen.','Voor brandpompen vaak niet passend door hoogte- en inhoudseisen.'],dan:['Dubbelwandig of lekbak; ontluchting naar buiten.']},
+  {n:'Losse tank in de ruimte',when:'Dieselbrandpomp of langere looptijd.',pro:['Inhoud vrij te kiezen.','Tank kan op de juiste hoogte ten opzichte van de brandstofpomp staan.'],
+   con:['Vloerruimte en lekbak nodig.','Brandlast in de ruimte.'],dan:['Lekbak 110 % of dubbelwandig.','Vul- en ontluchtingsleiding naar buiten, peilglas of niveaumelding.','Tankuitlaat op of boven de brandstofpomp van de motor (NFPA 20).']},
+  {n:'Ondergrondse of buitentank met dagtank',when:'Lange looptijd, grote vermogens.',pro:['Grote voorraad buiten de ruimte.'],con:['Overpomp met voeding en regeling: extra storingsbron.'],dan:['Overvulbeveiliging en terugloop naar hoofdtank; storingsmelding.']}],
+ keten:[['Te kleine tank','Looptijd niet gehaald','NFPA 20: minimaal ca. 5,07 L per kW motorvermogen plus 5 % uitzetting en 5 % slib'],
+  ['Tank te laag ten opzichte van de motor','Brandstofpomp moet zuigen; luchtbellen bij starten','Tank hoger plaatsen of opvoerpomp volgens motorleverancier'],
+  ['Brandstof koud','Paraffine (vlokken) in de winter','Winterdiesel of tankverwarming; ruimtetemperatuur bewaken']],
+ alt:['HVO of andere brandstof: toets vrijgave motorfabrikant en materiaal van slangen.'],aannames:['Tankinhoud volgens NFPA 20 (1 gallon per pk plus marges); controleer de geldende editie en lokale regels voor opslag.']},
+
+{id:'aandrijving',cat:'Motor & aggregaat',mods:['set','drive','elec'],t:'Aandrijving van de (brand)pomp',v:'Elektromotor of dieselmotor?',
+ intro:'De aandrijfkeuze bepaalt bijna alles wat in de ruimte nodig is: voeding, brandstof, ventilatie, uitlaat en geluid.',
+ opts:[
+  {n:'Elektromotor',when:'Betrouwbare netvoeding (of noodstroom) beschikbaar.',pro:['Eenvoudig, stil, weinig onderhoud.','Geen brandstof, uitlaat of grote ventilatie.'],
+   con:['Volledig afhankelijk van de voeding.','Hoge aanloopstroom belast net of aggregaat.'],dan:['Gescheiden, brandveilige voeding; zie startmethode en kabelkeuze.']},
+  {n:'Dieselmotor',when:'Geen betrouwbare voeding, of als tweede pomp naast een elektropomp.',pro:['Onafhankelijk van het net.'],
+   con:['Brandstof, uitlaat, koeling, ventilatie en accu\'s nodig.','Trillingen door ontstekingen: torsieberekening en stevige opstelling.'],dan:['Zie koeling, ventilatie, uitlaat en brandstoftank.','Twee accusets met lader.']},
+  {n:'Elektromotor op een noodstroomaggregaat',when:'Netvoeding niet betrouwbaar genoeg, maar elektrische pomp gewenst.',pro:['Pomp blijft eenvoudig.'],
+   con:['Aggregaat moet de aanloop van de pomp aankunnen: vaak 2 tot 3 keer groter dan het motorvermogen.'],dan:['Spanningsdip bij starten toetsen met de aggregaatleverancier.']}],
+ keten:[['Dieselmotor','Wisselend koppel door ontstekingen','Torsieberekening en koppelingskeuze (module Aandrijving/Motorset)'],
+  ['Elektromotor direct gestart','Grote aanloopstroom','Voeding en beveiliging erop afstemmen; zie startmethode']],
+ alt:['Combinatie elektro + diesel voor redundantie.'],aannames:['Eisen aan voeding en redundantie volgen uit NFPA 20, EN 12845 of verzekeraar.']},
+
+{id:'starter',cat:'Elektra',mods:['elec','drive'],t:'Startmethode elektromotor',v:'Direct, ster-driehoek, softstarter of frequentieregelaar?',
+ intro:'De startmethode bepaalt de aanloopstroom, de belasting van net of aggregaat en de mechanische schok op koppeling en pomp.',
+ opts:[
+  {n:'Direct (DOL)',when:'Sterk net, kleinere motoren.',pro:['Eenvoudig en het meest betrouwbaar.','Volle koppel direct.'],con:['Aanloopstroom 6 tot 8 × nominaal: spanningsdip.','Mechanische schok.'],dan:['Net of aggregaat toetsen op aanloopstroom; beveiliging en kabel op aanloop afstemmen.']},
+  {n:'Ster-driehoek',when:'Middelgrote motoren op beperkt net.',pro:['Aanloopstroom ca. 1/3 van DOL.'],con:['Ook koppel 1/3: pomp moet bij laag koppel kunnen aanlopen.','Stroompiek bij omschakelen.','Zes aders naar de motor.'],dan:['Twee kabels of zes aders; koppeltoets bij aanloop.']},
+  {n:'Softstarter',when:'Beperkt net, minder schok gewenst.',pro:['Instelbare aanloop, minder waterslag.'],con:['Elektronica: extra storingsbron.'],dan:['Bypasscontactor na aanloop; bij brandpompen gelist type.']},
+  {n:'Frequentieregelaar',when:'Toerentalregeling nodig.',pro:['Laagste aanloopstroom, regelbaar.'],con:['Harmonischen, EMC, warmte in de kast.','Voor brandpompen alleen met bypass en strikte voorwaarden.'],dan:['Afgeschermde kabel, filters, kastkoeling.']}],
+ keten:[['Grote aanloopstroom','Spanningsdip en uitvallen andere apparatuur','Andere startmethode of groter aggregaat/trafo'],
+  ['Laag aanloopkoppel','Motor blijft hangen of loopt te traag aan','Koppel van pomp bij aanloop toetsen']],
+ alt:['Autotransformator of partwinding (bij brandpompen gebruikelijk in de VS).'],aannames:['Factoren zijn richtwaarden; neem de motordata.']},
+
+{id:'staal',cat:'Opstelling & constructie',mods:['frame','skid','drive'],t:'Pompset op een stalen constructie',v:'Wat gebeurt er als je een pompset op staal zet in plaats van op beton?',
+ intro:'Staal is licht en slap ten opzichte van een betonblok. Een draaiende machine voert steeds kleine krachten in (onbalans, schoepen, ontstekingen). Ligt een eigenfrequentie van de constructie in de buurt van zo\'n frequentie, dan gaat de constructie resoneren: de trillingen worden vele malen groter.',
+ opts:[
+  {n:'Direct op een stalen frame of bordes',when:'Geen beton mogelijk (dak, platform, bestaande vloer), of een licht systeem.',
+   pro:['Licht, snel te bouwen, te verplaatsen.'],
+   con:['Kans op resonantie.','Bouten draaien los, lasnaden scheuren door vermoeiing.','Uitlijning loopt weg; lagers en asafdichting slijten sneller.','Geluid wordt via het staal door het gebouw gedragen.'],
+   dan:['Eigenfrequenties uitrekenen (FEM of handberekening) en ruim weg houden van de aanstootfrequenties.','Frame stijf maken: kokerprofielen, schoren, diagonalen onder de machinevoeten.','Alle bouten borgen (zie keten).','Uitlijning controleren na de eerste draaiuren.']},
+  {n:'Op een betonblok of grout gevulde skid',when:'Standaard voor pompsets en zeker voor dieselsets.',pro:['Massa dempt trillingen; eigenfrequentie ver boven het werkgebied.','Stabiele uitlijning.'],
+   con:['Zwaar: de ondergrond of vloer moet het dragen.','Bekisting en uithardtijd.'],dan:['Blokmassa richtwaarde 3 tot 5 keer de machinemassa (module Skid & ankers).','Ankers en ondergieten met krimpvrije grout.']},
+  {n:'Op trillingsdempers op het staal',when:'Staal is onvermijdelijk en de trillingen mogen niet naar het gebouw.',pro:['Ontkoppelt de machine van het staal.'],
+   con:['Machine beweegt: alle aansluitingen moeten flexibel.','Dempers moeten passen bij massa en toerental (statische indrukking).'],dan:['Flexibele leidingaansluitingen, uitlaatslang en kabels.','Eigenfrequentie op de dempers onder ca. 1/3 van de laagste aanstootfrequentie.']}],
+ keten:[['Eigenfrequentie dicht bij toerental','Resonantie: grote uitslagen','Minimaal 20 % afstand houden; liever stijver (frequentie omhoog) dan slapper'],
+  ['Trillingen dwars op de boutas','Bouten verliezen voorspanning en draaien los','Juiste voorspanning met momentsleutel, wiggenborgringen (bv. Nord-Lock), chemische borging (middelsterk) of volmetalen borgmoeren'],
+  ['Veerringen of tandveerringen','Geven schijnzekerheid: borgen niet tegen dwarstrillingen','Niet gebruiken als borging (DIN 127 is ingetrokken)'],
+  ['Kunststof borgmoer (nylon) bij de uitlaat','Nylon verliest werking boven ca. 120 °C','Volmetalen borgmoer bij hoge temperatuur'],
+  ['Wisselende spanningen in lassen','Vermoeiingsscheuren bij lasteinden en hoekplaten','Lassen buiten piekspanning, doorlopende naden, scheuren periodiek inspecteren'],
+  ['Losse bouten of scheuren','Uitlijning loopt weg','Vulplaten van RVS, uitlijnen na eerste draaiuren, trillingsmeting bij oplevering']],
+ alt:['Kokerprofielen van de skid vullen met grout of beton voor massa en demping.','Een betonplaat op het staal storten (inertieblok) als het staal het gewicht aankan.','Pompset verplaatsen naar een plek op de begane grond.'],
+ aannames:['Aanstootfrequenties: 1 × toerental (onbalans), aantal schoepen × toerental (schoepfrequentie), bij een 4-takt diesel aantal cilinders / 2 × toerental (ontstekingen).','20 % afstand is een gangbare vuistregel; bij een dieselset een trillings- of torsieberekening laten maken.']},
+
+{id:'opstelling',cat:'Opstelling & constructie',mods:['skid','pipe'],t:'Star of elastisch opstellen',v:'Machine star verankeren of op trillingsdempers zetten?',
+ intro:'Star verankeren houdt de machine op zijn plaats; elastisch opstellen houdt trillingen en geluid uit het gebouw. Het een sluit het ander deels uit.',
+ opts:[
+  {n:'Star verankerd op betonblok',when:'Begane grond, standaard pompset.',pro:['Eenvoudig, stabiele uitlijning.','Leidingen mogen star aansluiten (met de juiste ondersteuning).'],con:['Trillingen en geluid gaan de vloer in.'],dan:['Ankers berekenen op trek en afschuiving (module Skid & ankers).']},
+  {n:'Op trillingsdempers',when:'Op verdiepingen, naast kantoren of woningen.',pro:['Veel minder trillingen in het gebouw.'],con:['Machine beweegt bij starten en stoppen.','Ankerkrachten en aardbevingsbelasting vragen begrenzers.'],
+   dan:['Flexibele aansluitingen op zuig- en persleiding, uitlaat, brandstof en kabels.','Bewegingsbegrenzers.','Leidingen na de flexibele aansluiting zelf vastzetten (anders trekt de druk de compensator uit).']}],
+ keten:[['Flexibele leidingaansluiting','Drukkracht = druk × oppervlak werkt op de pomp','Trekstangen of vast punt direct na de compensator'],
+  ['Dempers verkeerd gekozen','Machine schudt bij aanloop door resonantie op de dempers','Dempers kiezen op massa, zwaartepunt en toerental']],
+ alt:['Zwevende vloer (betonplaat op dempers) voor de hele ruimte.'],aannames:['Bij brandpompen kunnen verzekeraars eisen stellen aan flexibele delen; toets dit vooraf.']},
+
+{id:'borging',cat:'Opstelling & constructie',mods:['skid','frame','drive'],t:'Boutverbindingen borgen',v:'Welke borging bij trillende machines?',
+ intro:'Bouten draaien los door dwarsbewegingen in de verbinding, niet door een te kleine kopwrijving. De belangrijkste borging is daarom de juiste voorspanning; een borgmiddel is de tweede verdedigingslinie.',
+ opts:[
+  {n:'Voorspanning met momentsleutel',when:'Altijd.',pro:['Voorkomt dat de verbinding gaat schuiven.'],con:['Werkt alleen bij juist aanhaalmoment en vlakke, schone vlakken.'],dan:['Aanhaalmomenten op tekening; markering (lakstreep) na aanhalen.']},
+  {n:'Wiggenborgring (bv. Nord-Lock)',when:'Trillende machines, frames, motorvoeten.',pro:['Bewezen tegen losdraaien; herbruikbaar; te demonteren.'],con:['Duurder; niet op zachte ondergrond.'],dan:['Paar per bout, geharde ring onder kop en moer.']},
+  {n:'Chemische borging',when:'Kleine bouten, tapgaten.',pro:['Goedkoop, dicht ook af tegen corrosie.'],con:['Temperatuurgrens; demonteren lastiger bij sterke soort.'],dan:['Middelsterk (bv. Loctite 243) voor demontabel werk.']},
+  {n:'Volmetalen borgmoer of contramoer',when:'Hoge temperatuur, uitlaat.',pro:['Temperatuurbestendig.'],con:['Minder effectief dan wiggenborging bij zware dwarstrilling.'],dan:['Volgens ISO 7042 / DIN 980.']}],
+ keten:[['Veerring als borging','Geen borging tegen dwarstrilling','Vervangen door wiggenborgring of chemische borging'],
+  ['Verf of coating onder kop of moer','Voorspanning zakt weg door zetting','Contactvlakken blank of met geschikte coating; na-aanhalen']],
+ alt:['Langere bouten met afstandsbussen: meer rek, minder verlies van voorspanning.'],aannames:['Productnamen zijn voorbeelden; gelijkwaardige producten mogen.']},
+
+{id:'pomptype',cat:'Pomp & leidingwerk',mods:['pump','pipe','skid'],t:'Pomptype',v:'Gedeeld huis, end-suction, inline of verticale turbinepomp?',
+ intro:'Het pomptype bepaalt de vloerruimte, de zuigsituatie en het onderhoud.',
+ opts:[
+  {n:'Horizontaal gedeeld huis (split case)',when:'Grote debieten, brandpompen met toeloop.',pro:['Onderhoud zonder leidingwerk los te nemen.','Robuust, lange levensduur.'],con:['Groot en zwaar; uitlijning nodig.'],dan:['Groot betonblok; zuigleiding recht toelopen.']},
+  {n:'End-suction',when:'Kleinere debieten.',pro:['Goedkoop, compact.'],con:['Bij onderhoud vaak de motor of het leidingwerk los (tenzij back-pull-out).'],dan:['Afstandskoppeling voor back-pull-out.']},
+  {n:'Verticaal inline',when:'Weinig vloerruimte, kleinere debieten.',pro:['Klein vloeroppervlak.'],con:['Motor hoog; hijsvoorziening nodig.'],dan:['Ondersteuning onder de pomp, niet aan de leiding hangen.']},
+  {n:'Verticale turbinepomp',when:'Water staat onder de pomp (put, bassin).',pro:['Geen zuigleiding met onderdruk.'],con:['Lange as; onderhoud vraagt hijsen.'],dan:['Opening en hijsbalk boven de pomp.']}],
+ keten:[['Water onder de pomp met horizontale pomp','Zuigend werken: NPSH-probleem en voor brandpompen meestal niet toegestaan','Verticale turbinepomp of toeloop maken']],
+ alt:[],aannames:['NFPA 20 en EN 12845 stellen eisen aan toeloop en pomptypen; toets de geldende editie.']},
+
+{id:'zuig',cat:'Pomp & leidingwerk',mods:['pipe','pump'],t:'Zuigleiding',v:'Hoe voorkom je cavitatie en luchtzakken?',
+ intro:'De meeste pompproblemen beginnen aan de zuigzijde: te weinig NPSH, wervelingen of luchtzakken.',
+ opts:[
+  {n:'Toeloop met lage snelheid',when:'Standaard.',pro:['Ruime NPSH, stabiele pomp.'],con:['Grotere diameter, duurder.'],dan:['Snelheid laag houden (vaak ≤ 1,5 m/s); excentrisch verloop met vlakke bovenkant.']},
+  {n:'Bocht direct voor de pomp',when:'Alleen als ruimte echt ontbreekt.',pro:['Compact.'],con:['Scheve aanstroming: lawaai, slijtage, lagerbelasting bij gedeelde pompen.'],dan:['Recht stuk van minimaal 10 × D voor de pomp, of bocht haaks op de pompas.']}],
+ keten:[['Concentrisch verloop','Luchtzak bovenin','Excentrisch verloop, vlakke kant boven'],['Te hoge snelheid','Cavitatie en drukverlies','Diameter groter; NPSH toetsen']],
+ alt:[],aannames:['10 × D is een gangbare eis voor brandpompen met gedeeld huis; toets de norm.']},
+
+{id:'verbinding',cat:'Pomp & leidingwerk',mods:['pipe','frame'],t:'Leidingverbindingen',v:'Lassen, flenzen of groefkoppelingen?',
+ intro:'De verbinding bepaalt montagetijd, demontage en hoe krachten door de leiding gaan.',
+ opts:[
+  {n:'Gelast',when:'Hoge druk, weinig demontage.',pro:['Dicht, sterk, glad.'],con:['Brandgevaarlijk werk; coating en verzinking beschadigen.'],dan:['Lasser gecertificeerd; corrosiebescherming na het lassen.']},
+  {n:'Flenzen',when:'Bij pomp, kleppen en demontagepunten.',pro:['Demontabel.'],con:['Groot, zwaar, pakkingen.'],dan:['Boutmateriaal en pakking afstemmen op medium.']},
+  {n:'Groefkoppelingen (bv. Victaulic)',when:'Sprinkler- en brandleidingwerk.',pro:['Snel, demontabel, licht.'],
+   con:['Flexibele typen laten de leiding bewegen en geven drukkracht door aan pomp of bocht.'],dan:['Starre koppelingen waar de leiding vast moet; vaste punten bij bochten en einden.']}],
+ keten:[['Flexibele groefkoppelingen','Leiding schuift uit door de druk, belast pompflens','Vaste punten en starre koppelingen; module Leidingwerk ophanging'],
+  ['Leiding hangt aan de pomp','Uitlijning en pomphuis worden belast','Leiding zelfstandig ondersteunen; toelaatbare flensbelasting volgens fabrikant']],
+ alt:[],aannames:[]},
+
+{id:'materiaal',cat:'Materialen',mods:['comp','pipe'],t:'Ongelijke metalen en materiaalkeuze',v:'Wat als metalen met elkaar of met het medium in contact komen?',
+ intro:'Twee verschillende metalen in contact met een vochtige omgeving vormen een batterij: het minst edele metaal corrodeert. Daarnaast reageert elk materiaal anders op het medium.',
+ opts:[
+  {n:'Gelijksoortige materialen',when:'Waar mogelijk.',pro:['Geen galvanische corrosie.'],con:['Niet altijd beschikbaar.'],dan:[]},
+  {n:'Geïsoleerde verbinding',when:'RVS op koolstofstaal of aluminium, koper op staal.',pro:['Onderbreekt de stroom.'],con:['Isolatie moet compleet zijn, ook bij de bouten.'],dan:['Isolerende pakking, bussen en ringen; bouten van het edelere metaal.']}],
+ keten:[['RVS bout in aluminium','Aluminium corrodeert rond de bout','Isoleren of verzinkte/gecoate bout; klein edel oppervlak t.o.v. groot onedel is minder erg'],
+  ['Gegalvaniseerd staal en koper in één kring','Zink lost op; putcorrosie','Diëlektrische koppeling of één materiaal']],
+ alt:['Kunststof (PE, PVC-C) voor ondergrondse of corrosieve delen, met aandacht voor brandeisen.'],aannames:['Zie de module Materialen voor de matrix per medium.']},
+
+{id:'kabels',cat:'Elektra',mods:['elec'],t:'Voeding en kabels van de brandpomp',v:'Brandwerende kabel of een beschermde route?',
+ intro:'De voeding van een elektrische brandpomp moet tijdens een brand blijven werken.',
+ opts:[
+  {n:'Brandwerende kabel (functiebehoud)',when:'Route door gebieden met brandrisico.',pro:['Functiebehoud volgens klasse (bv. E30 tot E90).'],con:['Duur; alleen geldig met het geteste bevestigingssysteem.'],dan:['Gecertificeerde beugels en ondersteuning gebruiken, niet alleen de kabel.']},
+  {n:'Standaard kabel in beschermde route',when:'Korte route of route buiten het brandgevaarlijke gebied.',pro:['Goedkoper.'],con:['Bescherming (ondergronds, ingestort, brandwerende koker) moet aantoonbaar.'],dan:['Route vastleggen en beoordelen met verzekeraar.']}],
+ keten:[['Kabel getest, beugels niet','Kabel valt alsnog uit bij brand','Systeemtest volgen (kabel + bevestiging)'],['Spanningsval bij aanloop','Motor start niet','Kabel op aanloopstroom toetsen (module Elektra)']],
+ alt:[],aannames:['Klassen volgens DIN 4102-12 of EN 50200/50577; eisen per norm of verzekeraar.']},
+
+{id:'ruimte',cat:'Ruimte',mods:['set','elec'],t:'Verwarming en vorst',v:'Hoe houd je de pompkamer op temperatuur?',
+ intro:'Een koude ruimte geeft bevroren leidingen, slecht startende motoren en condens in de schakelkast.',
+ opts:[
+  {n:'Ruimteverwarming',when:'Altijd bij kans op vorst.',pro:['Beschermt leidingen en kast.'],con:['Energieverbruik.'],dan:['Thermostaat en minimumtemperatuurmelding.']},
+  {n:'Blokverwarming op de motor',when:'Dieselmotoren.',pro:['Motor start direct en belastbaar.'],con:['Beschermt de rest van de ruimte niet.'],dan:['Voeding bewaken; aanbevolen door de motorfabrikant.']}],
+ keten:[['Ruimte te koud','Bevroren leidingen, startproblemen','NFPA 20: minimaal ca. 4 °C; voor diesel hoger (ca. 21 °C) tenzij de motor blokverwarming heeft'],
+  ['Koud en vochtig','Condens in kast en motor','Kastverwarming met hygrostaat']],
+ alt:[],aannames:['Temperaturen volgens NFPA 20; toets de geldende editie.']}
+];
+const KMOD=t=>KEUZES.filter(k=>k.mods.includes(t));
+function keuzeLinks(type,compact){const L=KMOD(type);if(!L.length)return '';
+ return compact?`<p class="note">Ontwerpkeuzes bij deze module: ${L.map(k=>`<a href="#keuzes-${k.id}">${esc(k.t)}</a>`).join(' · ')}</p>`
+ :sec('Ontwerpkeuzes bij deze module',`<div class="list">${L.map(k=>`<div class="item"><div><a href="#keuzes-${k.id}">${esc(k.t)}</a><small>${esc(k.v)}</small></div></div>`).join('')}</div>`)}
+const kul=(a,cls,ic)=>a&&a.length?`<ul class="kl">${a.map(x=>`<li><span class="${cls}">${ic}</span>${esc(x)}</li>`).join('')}</ul>`:'';
+function pKeuzes(id){tabs('keuzes');const k=KEUZES.find(x=>x.id===id);
+ if(!k){const cats=[...new Set(KEUZES.map(x=>x.cat))];
+  app.innerHTML=`<div class="head"><div><h1>Ontwerpkeuzes</h1><p class="hint" style="margin:0;max-width:70ch">Per onderwerp de opties naast elkaar: wanneer je ze kiest, de voor- en nadelen, wat je dan moet regelen, en de keten van oorzaak naar gevolg naar maatregel.</p></div><div class="acts"><input id="kzq" type="search" placeholder="Zoek, bv. trilling of radiator" aria-label="Zoek in ontwerpkeuzes" style="width:260px"></div></div>
+  ${cats.map(c=>`<section class="card" data-kcat><h2>${esc(c)}</h2><div class="list">${KEUZES.filter(x=>x.cat===c).map(x=>`<div class="item" data-ks="${esc((x.t+' '+x.v+' '+x.intro+' '+JSON.stringify(x.opts)+' '+JSON.stringify(x.keten)).toLowerCase())}"><div><a href="#keuzes-${x.id}">${esc(x.t)}</a><small>${esc(x.v)}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap">${x.mods.map(t=>`<span class="tag">${esc(MOD[t].short)}</span>`).join('')}</div></div>`).join('')}</div></section>`).join('')}
+  <p class="note">Algemene engineeringpraktijk als hulp bij het afwegen. Normverwijzingen zijn indicatief: toets altijd aan de geldende editie, de fabrikant en de verzekeraar.</p>`;
+  const q=$('#kzq');q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase();$$('[data-ks]').forEach(e=>e.hidden=!!s&&!e.dataset.ks.includes(s));$$('[data-kcat]').forEach(c=>c.hidden=!$$('[data-ks]',c).some(e=>!e.hidden))});return}
+ app.innerHTML=`<div class="crumb"><a href="#keuzes">Ontwerpkeuzes</a> · ${esc(k.cat)}</div>
+ <div class="head"><div><h1>${esc(k.t)}</h1><p style="margin:0;font-size:18px;font-weight:600">${esc(k.v)}</p></div><div class="acts">${k.mods.map(t=>`<a class="btn" href="#m-${t}">${esc(MOD[t].short)}</a>`).join('')}</div></div>
+ <p style="max-width:80ch">${esc(k.intro)}</p>
+ <h2 style="margin-top:18px">Opties</h2><div class="kopts">${k.opts.map((o,i)=>`<section class="card kopt"><h3><span class="cno">${String.fromCharCode(65+i)}</span> ${esc(o.n)}</h3><p class="hint" style="margin:0 0 8px"><b>Wanneer:</b> ${esc(o.when)}</p>${kul(o.pro,'ok','✓')}${kul(o.con,'bad','✕')}${o.dan&&o.dan.length?`<h4>Dan moet je regelen</h4>${kul(o.dan,'warn','→')}`:''}</section>`).join('')}</div>
+ ${sec('Gevolgen in de keten',`<div class="scroll"><table class="kt"><thead><tr><th>Keuze of oorzaak</th><th>Gevolg</th><th>Maatregel</th></tr></thead><tbody>${k.keten.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`)}
+ ${k.alt.length?sec('Alternatieven',`<ul class="adv">${k.alt.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`):''}
+ ${k.aannames.length?`<p class="note"><span class="rk rk-aanname">aanname</span> ${k.aannames.map(esc).join(' ')}</p>`:''}
+ <p class="hint">Andere onderwerpen: ${KEUZES.filter(x=>x!==k&&x.mods.some(t=>k.mods.includes(t))).map(x=>`<a href="#keuzes-${x.id}">${esc(x.t)}</a>`).join(' · ')||'<a href="#keuzes">alle ontwerpkeuzes</a>'}</p>`}
+
 /* ================= ROUTER ================= */
 function route(){const h=location.hash.slice(1)||'start';try{killPaged()}catch(e){}CUR=null;closePop();let m;
  if(h==='start')pStart();else if(h==='projecten')pProjects();else if(m=h.match(/^p-(\w+)$/))pProject(m[1]);else if(m=h.match(/^m-(\w+)$/))pModule(m[1]);else if(m=h.match(/^c-(\w+)$/))pCalc(m[1]);
- else if(m=h.match(/^bib-?(\w*)$/))pLib(m[1]);else if(h==='bedrijven')pCompanies();else if(h==='sync')pSync();else if(m=h.match(/^r-(p|c)-(\w+)$/))pReport(m[1],m[2]);else pStart();
+ else if(m=h.match(/^bib-?(\w*)$/))pLib(m[1]);else if(h==='bedrijven')pCompanies();else if(h==='sync')pSync();else if(m=h.match(/^keuzes-?(\w*)$/))pKeuzes(m[1]);else if(m=h.match(/^r-(p|c)-(\w+)$/))pReport(m[1],m[2]);else pStart();
  tabs($('#tabs a.on')?$('#tabs a.on').getAttribute('href').slice(1):'');}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
