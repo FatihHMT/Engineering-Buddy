@@ -105,6 +105,7 @@ table.rows input[data-f$=".n"],table.rows input[data-f$=".on"]{text-align:left;m
 .gids{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}.gtoc{position:sticky;top:var(--toph,120px)}.gtoc details{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gtoc summary{font-weight:800;cursor:pointer}.gtoc ol{margin:8px 0 0;padding-left:20px;font-size:14px}.gtoc li{padding:3px 0}.gtoc a{color:var(--ink)}.gids section.card{scroll-margin-top:130px}.gids svg{width:100%;height:auto;display:block;margin:10px 0}@media(max-width:900px){.gids{grid-template-columns:minmax(0,1fr)}.gtoc{position:static}}
 .scope{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px}.scope label{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0;cursor:pointer}.scope input{width:18px;height:18px;flex:none}
 .cabed{display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:14px;align-items:start}.cabpal{max-height:78vh;overflow:auto}.cabpal details{border-bottom:1px solid var(--line);padding:4px 0}.cabpal summary{font-weight:700;cursor:pointer;padding:4px 0}.cabp{width:100%;justify-content:flex-start;white-space:normal;text-align:left;margin:3px 0;min-height:34px;font-size:13px;cursor:grab}.cabp i{flex:none;width:14px;height:14px;border-radius:3px;border:1px solid #888}.cabcv{background:var(--bg2);border-radius:10px;padding:8px}.cabcv svg:focus{outline:2px solid var(--s1)}.cabprop{position:sticky;top:120px}.seg{display:flex;gap:4px}.cabbtn button{white-space:normal;text-align:left;height:auto;padding-top:6px;padding-bottom:6px}@media(max-width:1000px){.cabed{grid-template-columns:minmax(0,1fr)}.cabpal{max-height:none;order:2}.cabcv{order:1}.cabprop{order:3;position:static}.cabpal details{display:block}}
+.cabadd{display:flex;flex-wrap:wrap;gap:6px}.cabadd button{white-space:normal;text-align:left}.cabadd button{font-size:13px;min-height:32px}.cabrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.cabrh{display:flex;gap:8px;align-items:center;margin-bottom:8px}.cabrh select{flex:1;font-weight:700;max-width:420px}.cabrh button{margin-left:auto}.cabrf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px}.cabrf .w2{grid-column:span 2}.cabrf input,.cabrf select{width:100%}@media(max-width:520px){.cabrf .w2{grid-column:1/-1}}.cabtool{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cabtool button:disabled{opacity:.45}
 .kl{list-style:none;margin:0;padding:0;font-size:14px}.kl li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:3px 0}.kl li span{font-weight:800}
 table.kt th,table.kt td{text-align:left;vertical-align:top}table.kt td:first-child{font-weight:600}
 </style>
@@ -211,6 +212,7 @@ const BOLT0=[['M10',10,58],['M12',12,84.3],['M16',16,157],['M20',20,245],['M24',
 const GRADES={'4.6':[400,.6],'5.6':[500,.6],'8.8':[800,.6],'10.9':[1000,.5],'A2-70':[700,.5],'A4-80':[800,.5]};
 const FPUMP_X=[{name:'SNK 50-250 UL · 200 gpm',merk:'Standart',type:'end-suction, UL/FM',n:3000,Q:45.4,H:'',Hc:'',Pmax:'',dns:'',dnp:50,m:'',lx:'',ly:'',bron:'Standart SNK UL/FM selectietabel (gelist debiet); druk afhankelijk van waaier',stat:'gelist 200 gpm bij 93–150 psi; vul druk en vermogen in uit de curve; persflens uit typeaanduiding',builtin:1},{name:'SNK 50-250 UL · 250 gpm',merk:'Standart',type:'end-suction, UL/FM',n:3000,Q:56.8,H:'',Hc:'',Pmax:'',dns:'',dnp:50,m:'',lx:'',ly:'',bron:'Standart SNK UL/FM selectietabel (gelist debiet); druk afhankelijk van waaier',stat:'gelist 250 gpm bij 91–150 psi; vul druk en vermogen in uit de curve; persflens uit typeaanduiding',builtin:1},{name:'SNK 50-250 UL · 300 gpm',merk:'Standart',type:'end-suction, UL/FM',n:3000,Q:68.1,H:'',Hc:'',Pmax:'',dns:'',dnp:50,m:'',lx:'',ly:'',bron:'Standart SNK UL/FM selectietabel (gelist debiet); druk afhankelijk van waaier',stat:'gelist 300 gpm bij 88–148 psi; vul druk en vermogen in uit de curve; persflens uit typeaanduiding',builtin:1},{name:'SNK 65-250 UL · 300 gpm',merk:'Standart',type:'end-suction, UL/FM',n:3000,Q:68.1,H:'',Hc:'',Pmax:'',dns:'',dnp:65,m:'',lx:'',ly:'',bron:'Standart SNK UL/FM selectietabel (gelist debiet); druk afhankelijk van waaier',stat:'gelist 300 gpm bij 92–142 psi; vul druk en vermogen in uit de curve; persflens uit typeaanduiding',builtin:1},{name:'SNK 65-250 UL · 400 gpm',merk:'Standart',type:'end-suction, UL/FM',n:3000,Q:90.8,H:'',Hc:'',Pmax:'',dns:'',dnp:65,m:'',lx:'',ly:'',bron:'Standart SNK UL/FM selectietabel (gelist debiet); druk afhankelijk van waaier',stat:'gelist 400 gpm bij 88–142 psi; vul druk en vermogen in uit de curve; persflens uit typeaanduiding',builtin:1},{name:'SNK 65-250 UL · 450 gpm',merk:'Standart',type:'end-suction, UL/FM',n:3000,Q:102.2,H:'',Hc:'',Pmax:'',dns:'',dnp:65,m:'',lx:'',ly:'',bron:'Standart SNK UL/FM selectietabel (gelist debiet); druk afhankelijk van waaier',stat:'gelist 450 gpm bij 84–141 psi; vul druk en vermogen in uit de curve; persflens uit typeaanduiding',builtin:1},{name:'SNK 80-250 UL · 450 gpm',merk:'Standart',type:'end-suction, UL/FM',n:3000,Q:102.2,H:'',Hc:'',Pmax:'',dns:'',dnp:80,m:'',lx:'',ly:'',bron:'Standart SNK UL/FM selectietabel (gelist debiet); druk afhankelijk van waaier',stat:'gelist 450 gpm bij 87–148 psi; vul druk en vermogen in uit de curve; persflens uit typeaanduiding',builtin:1},{name:'SNK 80-250 UL · 500 gpm',merk:'Standart',type:'end-suction, UL/FM',n:3000,Q:113.6,H:'',Hc:'',Pmax:'',dns:'',dnp:80,m:'',lx:'',ly:'',bron:'Standart SNK UL/FM selectietabel (gelist debiet); druk afhankelijk van waaier',stat:'gelist 500 gpm bij 84–148 psi; vul druk en vermogen in uit de curve; persflens uit typeaanduiding',builtin:1},{name:'Etanorm FXM 100-080-250',merk:'KSB',type:'end-suction, UL/FM',n:2950,Q:'',H:'',Hc:'',Pmax:'',dns:100,dnp:80,m:'',lx:'',ly:'',bron:'KSB Fire Pump brochure (2026): Etanorm FXM 500–1500 USgpm, 81–200 psi, 2950 rpm, UL/FM',stat:'reeks: kies het werkpunt uit de curve; flensmaten uit typeaanduiding (zuig-pers-waaier)',builtin:1},{name:'Etanorm FXM 125-100-315',merk:'KSB',type:'end-suction, UL/FM',n:2950,Q:'',H:'',Hc:'',Pmax:'',dns:125,dnp:100,m:'',lx:'',ly:'',bron:'KSB Fire Pump brochure (2026): Etanorm FXM 500–1500 USgpm, 81–200 psi, 2950 rpm, UL/FM',stat:'reeks: kies het werkpunt uit de curve; flensmaten uit typeaanduiding (zuig-pers-waaier)',builtin:1},{name:'Etanorm FXM 150-125-315',merk:'KSB',type:'end-suction, UL/FM',n:2950,Q:'',H:'',Hc:'',Pmax:'',dns:150,dnp:125,m:'',lx:'',ly:'',bron:'KSB Fire Pump brochure (2026): Etanorm FXM 500–1500 USgpm, 81–200 psi, 2950 rpm, UL/FM',stat:'reeks: kies het werkpunt uit de curve; flensmaten uit typeaanduiding (zuig-pers-waaier)',builtin:1},{name:'Etanorm FXM 200-125-310',merk:'KSB',type:'end-suction, UL/FM',n:2950,Q:'',H:'',Hc:'',Pmax:'',dns:200,dnp:125,m:'',lx:'',ly:'',bron:'KSB Fire Pump brochure (2026): Etanorm FXM 500–1500 USgpm, 81–200 psi, 2950 rpm, UL/FM',stat:'reeks: kies het werkpunt uit de curve; flensmaten uit typeaanduiding (zuig-pers-waaier)',builtin:1},{name:'Omega FXF (reeks)',merk:'KSB',type:'horizontaal split-case, UL/FM',n:2950,Q:'',H:'',Hc:'',Pmax:'',dns:'',dnp:'',m:'',lx:'',ly:'',bron:'KSB Fire Pump brochure (2026): 2000–3500 USgpm, 71–226 psi, 1480–2950 rpm',stat:'reeks: kies het type en werkpunt bij de leverancier',builtin:1},{name:'1620F end-suction (reeks)',merk:'Fairbanks Nijhuis',type:'end-suction, UL/FM',n:'',Q:'',H:'',Hc:'',Pmax:'',dns:'',dnp:'',m:'',lx:'',ly:'',bron:'Fairbanks Nijhuis fire pumps brochure: 11–340 m³/h, 2,7–15,5 bar',stat:'reeks: kies het type en werkpunt bij de leverancier',builtin:1},{name:'1820F / 2800F split-case (reeks)',merk:'Fairbanks Nijhuis',type:'horizontaal split-case, UL/FM',n:'',Q:'',H:'',Hc:'',Pmax:'',dns:'',dnp:'',m:'',lx:'',ly:'',bron:'Fairbanks Nijhuis fire pumps brochure: 57–1135 m³/h, 2,7–30 bar',stat:'reeks: kies het type en werkpunt bij de leverancier',builtin:1}];
 const FPUMP0=[{name:'SNK 80-250 UL',merk:'Standart',type:'end-suction, horizontaal',n:2950,Q:114,H:10,Hc:11,Pmax:65,dns:100,dnp:80,m:'',lx:'',ly:'',bron:'Testrapport en typeplaatje uitgevoerde pompset (3000 rpm, 114 m³/h, 10 bar, 65 kW max.)',stat:'prestatie gemeten; flensmaten uit typeaanduiding, controleer maatschets',builtin:1},...FPUMP_X];
+const JPUMP0=[{name:'Grundfos CR 1-17',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:1,H:9.7,P:1.1,U:'3~ 400 V',dn:25,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (17 trappen), controleer de pompcurve'},{name:'Grundfos CR 1-23',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:1,H:13.1,P:1.1,U:'3~ 400 V',dn:25,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (23 trappen), controleer de pompcurve'},{name:'Grundfos CR 1-27',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:1,H:15.4,P:1.5,U:'3~ 400 V',dn:25,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (27 trappen), controleer de pompcurve'},{name:'Grundfos CR 3-11',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:3,H:6.0,P:1.1,U:'3~ 400 V',dn:25,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (11 trappen), controleer de pompcurve'},{name:'Grundfos CR 3-15',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:3,H:8.2,P:1.1,U:'3~ 400 V',dn:25,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (15 trappen), controleer de pompcurve'},{name:'Grundfos CR 3-19',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:3,H:10.4,P:1.5,U:'3~ 400 V',dn:25,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (19 trappen), controleer de pompcurve'},{name:'Grundfos CR 3-23',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:3,H:12.6,P:2.2,U:'3~ 400 V',dn:25,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (23 trappen), controleer de pompcurve'},{name:'Grundfos CR 5-10',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:5,H:7.2,P:1.5,U:'3~ 400 V',dn:32,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (10 trappen), controleer de pompcurve'},{name:'Grundfos CR 5-13',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:5,H:9.3,P:2.2,U:'3~ 400 V',dn:32,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (13 trappen), controleer de pompcurve'},{name:'Grundfos CR 5-16',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:5,H:11.5,P:2.2,U:'3~ 400 V',dn:32,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (16 trappen), controleer de pompcurve'},{name:'Grundfos CR 5-20',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:5,H:14.3,P:3,U:'3~ 400 V',dn:32,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (20 trappen), controleer de pompcurve'},{name:'Grundfos CR 10-9',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:10,H:8.4,P:3,U:'3~ 400 V',dn:40,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (9 trappen), controleer de pompcurve'},{name:'Grundfos CR 10-12',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:10,H:11.2,P:4,U:'3~ 400 V',dn:40,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (12 trappen), controleer de pompcurve'},{name:'Grundfos CR 10-16',merk:'Grundfos',type:'verticaal meertraps (CR)',Q:10,H:14.9,P:5.5,U:'3~ 400 V',dn:40,bron:'Grundfos CR, CRI, CRN 50 Hz databoek (motorvermogen per trapaantal)',stat:'motorvermogen uit databoek; druk bij nominaal debiet indicatief (16 trappen), controleer de pompcurve'}];
 const LIBDEF={
  mat:{t:'Materialen',b:()=>clone(MAT0),c:[['name','Naam','',{t:'text'}],['cat','Categorie','',{t:'text'}],['E','E','GPa'],['G','G','GPa'],['nu','ν',''],['rho','ρ','kg/m³'],['fy','fy','MPa'],['fu','fu','MPa'],['alpha','α','10⁻⁶/K'],['note','Opmerking','',{t:'text'}]]},
  prof:{t:'Profielen',b:profiles0,c:[['name','Naam','',{t:'text'}],['type','Type','',{t:'text'}],['h','h','mm'],['b','b','mm'],['A','A','cm²'],['kg','Massa','kg/m'],['Iy','Iy (sterk)','cm⁴'],['Wy','Wy','cm³'],['Iz','Iz (zwak)','cm⁴'],['Wz','Wz','cm³'],['It','It','cm⁴']]},
@@ -222,6 +224,7 @@ const LIBDEF={
  pmat:{t:'Leidingmateriaal',b:()=>clone(PMAT0),c:[['name','Naam','',{t:'text'}],['eps','Ruwheid ε','mm'],['C','Hazen-Williams C',''],['note','Opmerking','',{t:'text'}]]},
  fit:{t:'Appendages (K)',b:()=>clone(FIT0),c:[['name','Naam','',{t:'text'}],['K','Weerstand K',''],['note','Opmerking','',{t:'text'}]]},
  fpump:{t:'Brandpompen',b:()=>clone(FPUMP0),c:[['name','Type','',{t:'text'}],['merk','Merk','',{t:'text'}],['type','Soort','',{t:'text'}],['n','Toerental','rpm'],['Q','Nominaal debiet','m³/h'],['H','Nominale druk','bar'],['Hc','Afsluitdruk','bar'],['Pmax','Max. asvermogen','kW'],['dns','Zuigflens','DN'],['dnp','Persflens','DN'],['m','Massa','kg'],['lx','Lengte set','m'],['ly','Breedte set','m'],['bron','Bron','',{t:'text'}],['stat','Status gegevens','',{t:'text'}]]},
+ jpump:{t:'Jockeypompen',b:()=>clone(JPUMP0),c:[['name','Type','',{t:'text'}],['merk','Merk','',{t:'text'}],['type','Soort','',{t:'text'}],['Q','Nominaal debiet','m³/h'],['H','Druk bij nominaal debiet','bar'],['P','Motorvermogen','kW'],['U','Voeding','',{t:'text'}],['dn','Aansluiting','DN'],['bron','Bron','',{t:'text'}],['stat','Status gegevens','',{t:'text'}]]},
  bolt:{t:'Bouten',b:()=>clone(BOLT0),c:[['name','Maat','',{t:'text'}],['d','d','mm'],['As','As','mm²'],['note','Opmerking','',{t:'text'}]]}};
 const findL=(k,n)=>(DB.lib[k]||[]).find(x=>x.name===n);
 const opts=k=>()=>(DB.lib[k]||[]).map(x=>[x.name,x.name]);
@@ -1177,6 +1180,7 @@ const RSCOPE=[['pipe','Leidingwerk zuig- en perszijde'],['test','Testleiding met
 const inS=(c,k)=>!(c.data.scope&&c.data.scope[k]===false);
 const rS=c=>(RDRV[c.data.drv]||RDRV.d2).s,isRD=c=>rS(c).includes('D'),isRE=c=>rS(c).includes('E');
 const engOpts=kind=>()=>[['','Eigen invoer (geen motor uit bibliotheek)'],...(DB.lib.eng||[]).filter(e=>kind==='D'?(e.en==='diesel'&&e.toep==='brand'):e.en==='elektro').map(e=>[e.name,`${e.merk&&!e.name.startsWith(e.merk)?e.merk+' · ':''}${e.name}`])];
+const jpOpts=()=>[['','Eigen invoer (geen jockeypomp uit bibliotheek)'],...(DB.lib.jpump||[]).map(e=>[e.name,`${e.name} · ${fx(num(e.Q),1)} m³/h · ${fx(num(e.H),1)} bar · ${fx(num(e.P),2)} kW`])];
 const pmpOpts=()=>[['','Eigen invoer (geen pomp uit bibliotheek)'],...(DB.lib.fpump||[]).map(e=>[e.name,`${e.merk&&!e.name.startsWith(e.merk)?e.merk+' · ':''}${e.name}`])];
 const engKW=(e,n)=>{if(!e)return NaN;const r=e.curve?ratingAt(e,n):NaN;return Number.isFinite(r)?r:num(e.Pco)||num(e.Ppr)||num(e.Pst)};
 const RLINK={pump:{t:'Pompcurve',f:{Q:'Q',p:'H',pchurn:'Hchurn',Pp:'Pmax',n:'n'}},drive:{t:'Aandrijving & koppel'},set:{t:'Motorset-ontwerp'},skid:{t:'Skid & ankers',f:{Ls:'L',Bs:'B'}},elec:{t:'Elektra & schakelkast'}};
@@ -1193,6 +1197,7 @@ function roomHooks(c){const d=c.data,p=CUR&&CUR.p;
  if(p&&!d._auto){d._auto=1;d.lk=d.lk||{};['pump','drive','set','skid','elec'].forEach(t=>{if(!d.lk[t]){const x=p.calcs.find(y=>y.type===t);if(x)d.lk[t]=x.id}});roomApplyLinks(c,p)}
  if(p&&JSON.stringify(d.lk||{})!==d._lkA){roomApplyLinks(c,p);d._lkA=JSON.stringify(d.lk||{})}
  if(d.pmp!==d._pmpA){const e=findL('fpump',d.pmp);if(e){[['Q','Q'],['p','H'],['pchurn','Hc'],['Pp','Pmax'],['n','n'],['dns','dns'],['dnp','dnp']].forEach(([k,s])=>{if(e[s]!==''&&e[s]!=null&&!(d._links||{})[k])d[k]=e[s]});if(num(e.lx)&&!(d._links||{}).Ls)d.Ls=e.lx;if(num(e.ly)&&!(d._links||{}).Bs)d.Bs=e.ly}d._pmpA=d.pmp}
+ if(d.jp!==d._jpA){const e=findL('jpump',d.jp);if(e&&num(e.P)&&!(d._links||{}).Pj)d.Pj=num(e.P);d._jpA=d.jp}
  if(d.engD!==d._engDA){const e=findL('eng',d.engD),v=engKW(e,num(d.n)||num(e&&e.n));if(Number.isFinite(v)&&!(d._links||{}).Pe)d.Pe=Math.round(v*10)/10;d._engDA=d.engD}
  if(d.engE!==d._engEA){const e=findL('eng',d.engE),v=engKW(e);if(Number.isFinite(v)&&!(d._links||{}).Pm)d.Pm=v;d._engEA=d.engE}saveSoon()}
 const nD_=c=>rS(c).filter(x=>x==='D').length;
@@ -1219,10 +1224,10 @@ MOD.room={tag:'Indeling, leidingmaten, koeling, brandstof, stuklijst',name:'Pomp
   ['wall','Wanden en dak','',{t:'sel',o:Object.entries(RWALL).map(([k,v])=>[k,v[0]+(Number.isFinite(v[1])?` (U ${String(v[1]).replace('.',',')})`:'')]),rr:true,w:true,show:c=>inS(c,'heat')||inS(c,'env')}],
   ['U','U-waarde wanden en dak','W/m²K',{d:2,show:c=>c.data.wall==='eigen'&&(inS(c,'heat')||inS(c,'env'))}],['Uf','U-waarde vloer','W/m²K',{d:2,show:c=>inS(c,'heat')}],
   ['Tin','Minimale binnentemperatuur','°C',{d:0,show:c=>inS(c,'heat')}],['Tout','Laagste buiten- of omgevingstemperatuur','°C',{d:0,show:c=>inS(c,'heat')}],['heatU','Vermogen per verwarmingstoestel','kW',{t:'sel',o:[['1','1 kW'],['2','2 kW'],['3','3 kW']],show:c=>inS(c,'heat')}],
-  ['Pj','Vermogen jockeypomp','kW',{d:2,show:c=>inS(c,'jockey')}],['Plight','Verlichting en wandcontactdozen','kW',{d:2,show:c=>inS(c,'light')}],
+  ['jp','Jockeypomp','',{t:'sel',o:jpOpts,rr:true,w:true,show:c=>inS(c,'jockey')}],['Pj','Vermogen jockeypomp','kW',{d:2,show:c=>inS(c,'jockey')}],['Plight','Verlichting en wandcontactdozen','kW',{d:2,show:c=>inS(c,'light')}],
   ['ntrace','Aantal getracete leidingen','',{d:0,show:c=>inS(c,'trace')}],['Ptrace','Tracing per leiding','kW',{d:2,show:c=>inS(c,'trace')}],
   ['Ptank','Tankverwarming (totaal)','kW',{d:2,show:c=>inS(c,'tank')&&c.data.supply==='tank'}]],
- G:[['Uitgangspunten',['norm','haz','drv','supply','room']],['Pomp',['pmp','Q','p','n','pchurn','Pp','dns','dnp','psmin','psmax','ntank']],['Motoren',['engD','Pe','engE','Pm']],['Diesel: brandstof en ventilatie',['ftank','sfc','air','frad','dT','vL']],['Leidingen en ruimte',['vp','L','B','H','Ls','Bs','gap']],['Gebouwschil en klimaat',['wall','U','Uf','Tin','Tout','heatU']],['Elektra',['Pj','Plight','ntrace','Ptrace','Ptank']]],
+ G:[['Uitgangspunten',['norm','haz','drv','supply','room']],['Pomp',['pmp','Q','p','n','pchurn','Pp','dns','dnp','psmin','psmax','ntank']],['Motoren',['engD','Pe','engE','Pm']],['Diesel: brandstof en ventilatie',['ftank','sfc','air','frad','dT','vL']],['Leidingen en ruimte',['vp','L','B','H','Ls','Bs','gap']],['Gebouwschil en klimaat',['wall','U','Uf','Tin','Tout','heatU']],['Elektra',['jp','Pj','Plight','ntrace','Ptrace','Ptank']]],
  SC:[['g','Groep','',{t:'text'}],['o','Onderdeel','',{t:'text'}],['a','Aantal','',{d:0}],['m','Maat / kenmerk','',{t:'text'}],['v','Merk / type','',{t:'text'}],['r','Opmerking','',{t:'text'}]],
  MC:[['n','Melding','',{t:'text'}],['src','Bron','',{t:'text'}],['t','Soort','',{t:'sel',o:['alarm','storing','status','bewaking']}],['ct','Contact','',{t:'sel',o:['NO','NC','wissel']}],['on','Doormelden','',{t:'sel',o:['ja','nee']}],['naar','Naar','',{t:'text'}]],
  defaults:()=>({norm:'nfpa',haz:'oh',drv:'d2',supply:'tank',room:'prefab',ntank:2,pmp:'',Q:114,p:10,n:2950,pchurn:11,Pp:65,dns:100,dnp:80,psmin:.4,psmax:.65,engD:'',Pe:94,engE:'',Pm:75,ftank:'dw',sfc:.26,air:4.2,frad:10,dT:10,vL:2.5,vp:4,L:10.2,B:3.6,H:2.9,Ls:3.0,Bs:1.1,gap:.9,wall:'sw80',U:.5,Uf:.35,Tin:10,Tout:-15,heatU:'2',Pj:1.1,Plight:.6,ntrace:4,Ptrace:1,Ptank:6,scope:{},lk:{}}),
@@ -1264,7 +1269,7 @@ MOD.room={tag:'Indeling, leidingmaten, koeling, brandstof, stuklijst',name:'Pomp
    add('Perszijde','Terugslagklep',n,dp,'bv. Tyco CV-1F','');add('Perszijde','Vlinderklep met standmelding',n,dp,'bv. Tyco BFV-300','Melding “dicht” naar alarmpaneel');
    add('Perszijde','Manometer + manometerafsluiter (pers)',n,'½"','bv. WIKA 213','');add('Perszijde','Druktransmitter per controller op meetleiding',n,'½"','bv. Endress+Hauser Cerabar PMP11','Meetleiding met terugslagkleppen')}
   if(sc('test')){add('Testleiding','Elektromagnetische debietmeter met display',1,`DN${R.fm[0]}`,'bv. KROHNE OPTIFLUX 2100W','Bereik tot ≥ 175 % nominaal');add('Testleiding','Vlinderklep met standmelding',n+1,`DN${R.tl[0]}`,'bv. Tyco BFV-300 + Eaton LS-11','Per pomp één + regelafsluiter')}
-  if(sc('jockey')){add('Jockeypomp','Meertraps centrifugaalpomp',1,`ca. ${fx(R.Qj,1)} m³/h · ${fx(R.st[0]?R.st[0][1]:NaN,1)} bar`,'bv. Grundfos CR of Lowara e-SV','');add('Jockeypomp','Kogelkranen, vuilvanger, terugslagklep, drukschakelaars',1,'1"','bv. Danfoss RT5','Persafsluiter vergrendeld open')}
+  if(sc('jockey')){add('Jockeypomp','Meertraps centrifugaalpomp',1,`ca. ${fx(R.Qj,1)} m³/h · ${fx(R.st[0]?R.st[0][1]:NaN,1)} bar`,(()=>{const j=findL('jpump',d.jp);return j?`${j.name} (${fx(num(j.P),2)} kW)`:'bv. Grundfos CR of Lowara e-SV'})(),'');add('Jockeypomp','Kogelkranen, vuilvanger, terugslagklep, drukschakelaars',1,'1"','bv. Danfoss RT5','Persafsluiter vergrendeld open')}
   if(D&&sc('cool'))add('Koelwater','Koelwaterstraat: filter, drukregelaar, magneetklep, bypass',D,`${fx(R.cool,0)} l/min`,'bv. Danfoss EV220B (magneetklep)','Retour zonder afsluiters, vorstvrij');
   if(D&&sc('fuel'))add('Brandstof',d.ftank==='ew'?'Dagtank enkelwandig in lekbak':'Dagtank dubbelwandig met lekdetectie',D,`${fx(R.fuel,0)} l`,'','Niveaumeting, vlotter laag, ontluchting naar buiten met vlamkering');
   if(D&&sc('exh'))add('Uitlaat','Compensator, demper, leiding met regenkap, carterontluchting ≥ DN25',D,'','','Spanningsvrij monteren');
@@ -1309,6 +1314,7 @@ MOD.room={tag:'Indeling, leidingmaten, koeling, brandstof, stuklijst',name:'Pomp
   if(!R.en)rows.push(['Afsluitdruk (churn)','≤ 140 % van nominaal',`${fx(R.churnPct,0)} %`,R.okChurn,'nfpa20_62']);
   if(R.nD)rows.push(['Dieselvermogen bij pomptoerental','≥ max. asvermogen pomp',`${fx(R.Pe,0)} ≥ ${fx(R.Pp,0)} kW`,R.okDiesel,'room_diesel']);
   if(R.nE)rows.push(['Vermogen elektromotor','≥ max. asvermogen pomp',`${fx(R.motor,1)} ≥ ${fx(R.Pp,0)} kW`,R.okMotor,'room_diesel']);
+  {const j=sc('jockey')&&findL('jpump',R.d.jp);if(j){const pst=R.st[0]?R.st[0][1]:NaN;rows.push(['Jockeypomp debiet','≥ ca. 1 % van nominaal (lekkage)',`${fx(num(j.Q),1)} ≥ ${fx(R.Qj,1)} m³/h`,num(j.Q)>=R.Qj-1e-9,null]);rows.push(['Jockeypomp druk','≥ stopdruk − min. toeloopdruk',`${fx(num(j.H),1)} ≥ ${fx(pst-R.psmin,1)} bar`,Number.isFinite(pst)?num(j.H)>=pst-R.psmin-1e-9:null,null])}}
   if(sc('layout'))rows.push(['Ruimte voor de sets','vrije ruimte rondom',`${fx(R.needL,1)} × ${fx(R.needB,1)} m nodig`,R.okL&&R.okB,'room_gap']);
   rows.push(['Beproeving leidingwerk',R.en?'≥ 15 bar of 1,5 × max. druk, 2 uur':'≥ 13,8 bar of max. druk + 3,4 bar, 2 uur',`${fx(R.ptest,1)} bar`,null,R.en?'room_test_en':'room_test_nfpa']);
   return critTable(rows)},
@@ -1353,189 +1359,285 @@ function roomPlan(R,W){const pad=34,sc=Math.min((W-2*pad)/R.L,240/R.B),H=Math.ro
 
 /* ---- 10. Schakelkast-indeling ---- */
 const CABK={
- rail:{n:'DIN-rail 35 mm',c:'Montage',w:500,h:35,f:'#c8ccd2',v:'TS 35'},
- goot:{n:'Kabelgoot',c:'Montage',w:500,h:60,f:'#e3e6ea',v:'bv. 60 × 60 mm'},
- gootv:{n:'Kabelgoot verticaal',c:'Montage',w:60,h:400,f:'#e3e6ea',v:'bv. 60 × 60 mm'},
- hs:{n:'Hoofdschakelaar',c:'Beveiliging',w:90,h:100,f:'#ffd52e',v:'bv. ASN-Sontheimer HLT'},
- cb:{n:'Vermogensschakelaar',c:'Beveiliging',w:105,h:160,f:'#f4b400',v:'bv. Schneider ComPacT NSXm'},
- mcb1:{n:'Automaat 1P',c:'Beveiliging',w:18,h:90,f:'#dbe9fb',v:'bv. Schneider Acti9 iC60N'},
- mcb2:{n:'Automaat 1P+N / 2P',c:'Beveiliging',w:36,h:90,f:'#dbe9fb',v:'bv. Schneider Acti9 iC60N'},
- mcb3:{n:'Automaat 3P',c:'Beveiliging',w:54,h:90,f:'#dbe9fb',v:'bv. Schneider Acti9 iC60N'},
- mcb4:{n:'Automaat 3P+N',c:'Beveiliging',w:72,h:90,f:'#dbe9fb',v:'bv. Schneider Acti9 iC60N'},
- rcd2:{n:'Aardlekschakelaar 2P',c:'Beveiliging',w:36,h:90,f:'#c9e4f5',v:'bv. Schneider Acti9 iID'},
- rcd4:{n:'Aardlekschakelaar 4P',c:'Beveiliging',w:72,h:90,f:'#c9e4f5',v:'bv. Schneider Acti9 iID'},
- mpcb:{n:'Motorbeveiligingsschakelaar',c:'Beveiliging',w:45,h:90,f:'#cfe0f6',v:'bv. Schneider GV2'},
- fuse:{n:'Smeltpatroonhouder',c:'Beveiliging',w:18,h:90,f:'#e9dcf7',v:'bv. 10 × 38'},
- spd:{n:'Overspanningsbeveiliging',c:'Beveiliging',w:54,h:90,f:'#f6d0d0',v:'bv. Phoenix Contact VAL-MS'},
- kms:{n:'Magneetschakelaar t/m 18 A',c:'Schakelen',w:45,h:80,f:'#d9f2e3',v:'bv. Schneider TeSys LC1D'},
- kmm:{n:'Magneetschakelaar t/m 38 A',c:'Schakelen',w:55,h:100,f:'#d9f2e3',v:'bv. Schneider TeSys LC1D'},
- kml:{n:'Magneetschakelaar t/m 95 A',c:'Schakelen',w:75,h:130,f:'#d9f2e3',v:'bv. Schneider TeSys LC1D'},
- kmx:{n:'Magneetschakelaar > 95 A',c:'Schakelen',w:120,h:170,f:'#d9f2e3',v:'bv. Schneider TeSys LC1F'},
- rel:{n:'Interfacerelais',c:'Schakelen',w:16,h:80,f:'#e8f5d9',v:'bv. Comat Releco C9/C10'},
- trel:{n:'Tijdrelais',c:'Schakelen',w:18,h:90,f:'#e8f5d9',v:'bv. Crouzet MUR'},
- fase:{n:'Fasebewakingsrelais',c:'Schakelen',w:23,h:90,f:'#e8f5d9',v:'bv. Schneider RM4TG20'},
- ss:{n:'Softstarter',c:'Schakelen',w:55,h:160,f:'#cdebd8',v:'bv. Schneider Altistart'},
- fu:{n:'Frequentieregelaar',c:'Schakelen',w:130,h:250,f:'#cdebd8',v:'bv. Danfoss VLT'},
- psu:{n:'Voeding 24 V DC',c:'Voeding & besturing',w:54,h:90,f:'#fde9c4',v:'bv. Phoenix Contact QUINT'},
- trafo:{n:'Stuurtransformator',c:'Voeding & besturing',w:100,h:90,f:'#fde9c4',v:'bv. 230-400/24 V 250 VA'},
- lader:{n:'Acculader',c:'Voeding & besturing',w:120,h:180,f:'#fbe0b0',v:''},
- plc:{n:'PLC / besturing',c:'Voeding & besturing',w:120,h:100,f:'#f6e3ff',v:'bv. Siemens LOGO!'},
- pcb:{n:'Eigen print',c:'Voeding & besturing',w:150,h:100,f:'#d6f0e9',v:'eigen ontwerp'},
- meter:{n:'Energiemeter',c:'Voeding & besturing',w:72,h:90,f:'#eee',v:'bv. Schneider iEM3000'},
- heat:{n:'Kastverwarming',c:'Voeding & besturing',w:60,h:120,f:'#ffd9c7',v:'bv. Rittal SK'},
- hyg:{n:'Thermostaat / hygrostaat',c:'Voeding & besturing',w:35,h:70,f:'#ffd9c7',v:'bv. Rittal SK'},
- fan:{n:'Ventilator met filter',c:'Voeding & besturing',w:120,h:120,f:'#e0e0e0',v:'bv. Rittal SK'},
- kl10:{n:'Klemmenstrook 10 klemmen',c:'Aansluiten',w:52,h:45,f:'#bfc5cc',v:'bv. Phoenix Contact UT 4'},
- kl20:{n:'Klemmenstrook 20 klemmen',c:'Aansluiten',w:104,h:45,f:'#bfc5cc',v:'bv. Phoenix Contact UT 4'},
- pe:{n:'Aardrail',c:'Aansluiten',w:100,h:20,f:'#b8d8a8',v:'bv. 63 A, 10 × M6'},
- hmi:{n:'Display / HMI',c:'Deur',w:200,h:150,f:'#1b2a44',v:'',door:1},
- pb:{n:'Drukknop',c:'Deur',w:30,h:30,f:'#2e7d32',v:'bv. Eaton M22',door:1,round:1},
- lamp:{n:'Signaallamp',c:'Deur',w:30,h:30,f:'#f9a825',v:'bv. Eaton M22',door:1,round:1},
- sel:{n:'Keuzeschakelaar',c:'Deur',w:30,h:30,f:'#455a64',v:'bv. Eaton M22-WK',door:1,round:1},
- key:{n:'Sleutelschakelaar',c:'Deur',w:30,h:30,f:'#5d4037',v:'bv. Eaton M22-WRS',door:1,round:1},
- estop:{n:'Noodstop',c:'Deur',w:40,h:40,f:'#c62828',v:'bv. Eaton M22-PV',door:1,round:1},
- amp:{n:'Paneelmeter',c:'Deur',w:72,h:72,f:'#eceff1',v:'72 × 72 mm',door:1},
- uren:{n:'Urenteller',c:'Deur',w:48,h:48,f:'#eceff1',v:'48 × 48 mm',door:1},
- hsh:{n:'Handgreep hoofdschakelaar',c:'Deur',w:70,h:70,f:'#ffd52e',v:'',door:1,round:1},
- lbl:{n:'Tekstplaatje',c:'Deur',w:100,h:20,f:'#fafafa',v:'',door:1}};
+ rail:{n:'DIN-rail 35 mm',c:'Montage',w:500,h:35,f:'#c8ccd2',v:'TS 35',m:'rail'},
+ goot:{n:'Kabelgoot horizontaal',c:'Montage',w:500,h:40,f:'#e3e6ea',v:'bv. 40 × 60 mm',m:'duct'},
+ gootv:{n:'Kabelgoot verticaal',c:'Montage',w:40,h:300,f:'#e3e6ea',v:'bv. 40 × 60 mm',m:'duct'},
+ hs:{n:'Hoofdschakelaar (lastscheider)',c:'Beveiliging',w:90,h:100,f:'#ffd52e',v:'bv. ABB OT',m:'din'},
+ cb:{n:'Vermogensschakelaar',c:'Beveiliging',w:105,h:160,f:'#f4b400',v:'bv. Schneider ComPacT NSX',m:'plate'},
+ mcb1:{n:'Automaat 1P',c:'Beveiliging',w:18,h:90,f:'#dbe9fb',v:'bv. Schneider Acti9 iC60N',m:'din'},
+ mcb2:{n:'Automaat 1P+N / 2P',c:'Beveiliging',w:36,h:90,f:'#dbe9fb',v:'bv. Schneider Acti9 iC60N',m:'din'},
+ mcb3:{n:'Automaat 3P',c:'Beveiliging',w:54,h:90,f:'#dbe9fb',v:'bv. Schneider Acti9 iC60N',m:'din'},
+ mcb4:{n:'Automaat 3P+N',c:'Beveiliging',w:72,h:90,f:'#dbe9fb',v:'bv. Schneider Acti9 iC60N',m:'din'},
+ rcd2:{n:'Aardlekschakelaar 2P 30 mA',c:'Beveiliging',w:36,h:90,f:'#c9e4f5',v:'bv. Schneider Acti9 iID',m:'din'},
+ rcd4:{n:'Aardlekschakelaar 4P 30 mA',c:'Beveiliging',w:72,h:90,f:'#c9e4f5',v:'bv. Schneider Acti9 iID',m:'din'},
+ mpcb:{n:'Motorbeveiligingsschakelaar t/m 32 A',c:'Beveiliging',w:45,h:90,f:'#cfe0f6',v:'bv. Schneider TeSys GV2',m:'din'},
+ mpcb3:{n:'Motorbeveiligingsschakelaar t/m 80 A',c:'Beveiliging',w:55,h:130,f:'#cfe0f6',v:'bv. Schneider TeSys GV3',m:'din'},
+ fuse:{n:'Smeltpatroonhouder',c:'Beveiliging',w:18,h:90,f:'#e9dcf7',v:'bv. 10 × 38',m:'din'},
+ spd:{n:'Overspanningsbeveiliging',c:'Beveiliging',w:54,h:90,f:'#f6d0d0',v:'bv. Phoenix Contact VAL-MS',m:'din'},
+ kms:{n:'Magneetschakelaar t/m 18 A',c:'Schakelen',w:45,h:80,f:'#d9f2e3',v:'bv. Schneider TeSys LC1D',m:'din'},
+ kmm:{n:'Magneetschakelaar t/m 38 A',c:'Schakelen',w:55,h:100,f:'#d9f2e3',v:'bv. Schneider TeSys LC1D',m:'din'},
+ kml:{n:'Magneetschakelaar t/m 95 A',c:'Schakelen',w:75,h:130,f:'#d9f2e3',v:'bv. Schneider TeSys LC1D',m:'din'},
+ kmx:{n:'Magneetschakelaar > 95 A',c:'Schakelen',w:120,h:170,f:'#d9f2e3',v:'bv. Schneider TeSys LC1F',m:'plate'},
+ rel:{n:'Interfacerelais',c:'Schakelen',w:16,h:80,f:'#e8f5d9',v:'bv. Phoenix Contact PLC-RSC',m:'din'},
+ trel:{n:'Tijdrelais',c:'Schakelen',w:18,h:90,f:'#e8f5d9',v:'bv. Crouzet MUR',m:'din'},
+ fase:{n:'Fasebewakingsrelais',c:'Schakelen',w:23,h:90,f:'#e8f5d9',v:'bv. Schneider RM4TG20',m:'din'},
+ ss:{n:'Softstarter t/m 32 A',c:'Schakelen',w:55,h:160,f:'#cdebd8',v:'bv. Schneider Altistart 22',m:'din'},
+ ssl:{n:'Softstarter groot',c:'Schakelen',w:150,h:260,f:'#cdebd8',v:'bv. Schneider Altistart 48',m:'plate'},
+ fu:{n:'Frequentieregelaar',c:'Schakelen',w:130,h:250,f:'#cdebd8',v:'bv. Danfoss VLT AQUA',m:'plate'},
+ psu:{n:'Voeding 24 V DC',c:'Voeding & besturing',w:54,h:90,f:'#fde9c4',v:'bv. Phoenix Contact QUINT',m:'din'},
+ trafo:{n:'Stuurtransformator',c:'Voeding & besturing',w:100,h:90,f:'#fde9c4',v:'bv. 400/230 V 250 VA',m:'plate'},
+ lader:{n:'Acculader',c:'Voeding & besturing',w:120,h:180,f:'#fbe0b0',v:'',m:'plate'},
+ plc:{n:'PLC / besturing',c:'Voeding & besturing',w:120,h:100,f:'#f6e3ff',v:'bv. Siemens LOGO!',m:'din'},
+ pcb:{n:'Eigen print',c:'Voeding & besturing',w:150,h:100,f:'#d6f0e9',v:'eigen ontwerp',m:'plate'},
+ tctl:{n:'Tracingregelaar',c:'Voeding & besturing',w:54,h:90,f:'#ffe7d6',v:'bv. nVent RAYCHEM',m:'din'},
+ meter:{n:'Energiemeter',c:'Voeding & besturing',w:72,h:90,f:'#eee',v:'bv. Schneider iEM3000',m:'din'},
+ heat:{n:'Kastverwarming',c:'Voeding & besturing',w:60,h:120,f:'#ffd9c7',v:'bv. Rittal SK',m:'din'},
+ hyg:{n:'Thermostaat / hygrostaat',c:'Voeding & besturing',w:35,h:70,f:'#ffd9c7',v:'bv. Rittal SK',m:'din'},
+ kl10:{n:'Klemmenstrook 10 klemmen',c:'Aansluiten',w:52,h:45,f:'#bfc5cc',v:'bv. Phoenix Contact UT 4',m:'din'},
+ kl20:{n:'Klemmenstrook 20 klemmen',c:'Aansluiten',w:104,h:45,f:'#bfc5cc',v:'bv. Phoenix Contact UT 4',m:'din'},
+ pe:{n:'Aardrail',c:'Aansluiten',w:100,h:20,f:'#b8d8a8',v:'bv. 63 A, 10 × M6',m:'plate'},
+ hmi:{n:'Display / HMI',c:'Deur',w:200,h:150,f:'#1b2a44',v:'',m:'door'},
+ pb:{n:'Drukknop',c:'Deur',w:30,h:30,f:'#2e7d32',v:'bv. Eaton M22',m:'door',round:1},
+ lamp:{n:'Signaallamp',c:'Deur',w:30,h:30,f:'#f9a825',v:'bv. Eaton M22',m:'door',round:1},
+ sel:{n:'Keuzeschakelaar',c:'Deur',w:30,h:30,f:'#455a64',v:'bv. Eaton M22-WK',m:'door',round:1},
+ key:{n:'Sleutelschakelaar',c:'Deur',w:30,h:30,f:'#5d4037',v:'bv. Eaton M22-WRS',m:'door',round:1},
+ estop:{n:'Noodstop',c:'Deur',w:40,h:40,f:'#c62828',v:'bv. Eaton M22-PV',m:'door',round:1},
+ amp:{n:'Paneelmeter',c:'Deur',w:72,h:72,f:'#eceff1',v:'72 × 72 mm',m:'door'},
+ uren:{n:'Urenteller',c:'Deur',w:48,h:48,f:'#eceff1',v:'48 × 48 mm',m:'door'},
+ hsh:{n:'Handgreep hoofdschakelaar',c:'Deur',w:70,h:70,f:'#ffd52e',v:'',m:'door',round:1},
+ fan:{n:'Filterventilator',c:'Deur',w:120,h:120,f:'#e0e0e0',v:'bv. Rittal SK',m:'door'},
+ lbl:{n:'Tekstplaatje',c:'Deur',w:100,h:20,f:'#fafafa',v:'',m:'door'}};
 const CABSZ=[[400,500],[500,500],[500,700],[600,600],[600,800],[800,600],[800,800],[800,1000],[800,1200],[1000,1200],[1000,1400],[1200,1800],[1200,2000]];
 const CABM=25,CABSNAP=5;
-const cabI=(k,t,v,s)=>{const K=CABK[k];return {id:uid(),k,t:t||'',v:v??K.v,w:K.w,h:K.h,x:0,y:0,s:s||(K.door?'d':'p')}};
-const IN_=[6,10,13,16,20,25,32,40,50,63,80,100,125,160,200,250];
-const cabIn=(P,ph,U)=>{const I=ph===1?P*1000/((U||400)/Math.sqrt(3)*.95):P*1000/(Math.sqrt(3)*(U||400)*.85);return IN_.find(x=>x>=I*1.15)||Math.ceil(I*1.15)};
+const MT=k=>(CABK[k]||{}).m||'din';
+const cabI=(k,t,v)=>{const K=CABK[k];return {id:uid(),k,t:t||'',v:v??K.v,w:K.w,h:K.h,x:0,y:0,s:K.m==='door'?'d':'p'}};
+const IN_=[6,10,13,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400];
+const cabA=(P,ph,U)=>ph===1?P*1000/((U||400)/Math.sqrt(3)*.95):P*1000/(Math.sqrt(3)*(U||400)*.85);
+const cabIn=(P,ph,U)=>{const I=cabA(P,ph,U);return IN_.find(x=>x>=I*1.15)||Math.ceil(I*1.15)};
 const kmFor=I=>I<=18?'kms':I<=38?'kmm':I<=95?'kml':'kmx';
-function cabPlace(items,W,H){// items: plaat-items in volgorde; legt ze op rails met kabelgoten
- const pw=W-2*CABM,ph=H-2*CABM,out=[],G=40,gap=6;let y=CABM;
- out.push({...cabI('goot'),x:CABM,y,w:pw,h:G});y+=G+8;let row=[],rw=0,rh=0;
- const flush=()=>{if(!row.length)return true;const rowH=Math.max(rh,35)+10;if(y+rowH+G>CABM+ph)return false;out.push({...cabI('rail'),x:CABM,y:y+rowH/2-17,w:pw,h:35});let x=CABM+10;row.forEach(it=>{it.x=x;it.y=y+(rowH-it.h)/2;x+=it.w+gap;out.push(it)});y+=rowH+8;out.push({...cabI('goot'),x:CABM,y,w:pw,h:G});y+=G+8;row=[];rw=0;rh=0;return true};
+const mpFor=I=>I<=32?'mpcb':I<=80?'mpcb3':'cb';
+/* Verbruikers die de kast voedt of aanstuurt */
+const CTL={feed:'Alleen voeding (groep)',DOL:'Direct starten (DOL)',SD:'Ster-driehoek',SS:'Softstarter',FU:'Frequentieregelaar',km:'Schakelen met magneetschakelaar',thermo:'Thermostaat + magneetschakelaar',trace:'Tracingregelaar + aardlek 30 mA',rcd:'Aardlek 30 mA + automaat',od24:'Open/dicht 24 V',od230:'Open/dicht 230 V',lock:'Eigen groep, vergrendelbaar',dc24:'Uit de 24 V DC-voeding',dctl:'Volledige dieselsturing in deze kast'};
+const CMOT=['feed','DOL','SD','SS','FU'];
+const CABT={
+ jockey:{n:'Jockeypomp',P:2.2,ph:3,ctl:'DOL',ctls:['DOL','SS','FU','feed'],lib:'jpump',mot:1,door:'ja',sig:'ja'},
+ fpe:{n:'Elektrische brandpomp',P:75,ph:3,ctl:'feed',ctls:CMOT,lib:'emotor',mot:1,door:'nee',sig:'ja'},
+ motor:{n:'Elektromotor',P:4,ph:3,ctl:'DOL',ctls:CMOT,lib:'emotor',mot:1,door:'ja',sig:'ja'},
+ fan:{n:'Ventilator',P:.55,ph:3,ctl:'DOL',ctls:['DOL','FU','km','feed'],mot:1,door:'ja',sig:'nee'},
+ louvre:{n:'Motorgestuurd muurrooster',P:.01,ph:1,ctl:'od24',ctls:['od24','od230'],door:'ja',sig:'ja',grp:1},
+ valve:{n:'Motorafsluiter / magneetklep',P:.02,ph:1,ctl:'od24',ctls:['od24','od230'],door:'nee',sig:'ja',grp:1},
+ bmc:{n:'Brandmeldcentrale (voeding)',P:.2,ph:1,ctl:'lock',ctls:['lock','feed'],door:'nee',sig:'nee'},
+ diesel:{n:'Dieselpompcontroller (voeding)',P:1.5,ph:1,ctl:'feed',ctls:['feed','lock'],door:'nee',sig:'ja'},
+ dctl:{n:'Dieselmotor: sturing in deze kast',P:1.5,ph:1,ctl:'dctl',ctls:['dctl'],door:'ja',sig:'ja'},
+ heat:{n:'Ruimteverwarming',P:2,ph:1,ctl:'thermo',ctls:['thermo','km','feed'],door:'nee',sig:'nee'},
+ tank:{n:'Tankverwarming',P:3,ph:3,ctl:'thermo',ctls:['thermo','km','feed'],door:'nee',sig:'ja'},
+ trace:{n:'Tracing leiding',P:1,ph:1,ctl:'trace',ctls:['trace','rcd'],door:'nee',sig:'ja'},
+ light:{n:'Verlichting',P:.3,ph:1,ctl:'rcd',ctls:['rcd','feed'],door:'nee',sig:'nee'},
+ wcd:{n:'Wandcontactdozen',P:2,ph:1,ctl:'rcd',ctls:['rcd','feed'],door:'nee',sig:'nee'},
+ ap:{n:'Alarmpaneel / doormelding',P:.1,ph:1,ctl:'feed',ctls:['feed','lock','dc24'],door:'nee',sig:'nee'},
+ inst:{n:'Instrument 24 V (druktransmitter, debietmeter)',P:.01,ph:1,ctl:'dc24',ctls:['dc24','feed'],door:'nee',sig:'nee'},
+ eigen:{n:'Overige verbruiker',P:1,ph:1,ctl:'feed',ctls:['feed','km','rcd','lock','DOL'],door:'nee',sig:'nee'}};
+const cabLibOpts=l=>l==='jpump'?(DB.lib.jpump||[]).map(e=>[e.name,`${e.merk&&!e.name.startsWith(e.merk)?e.merk+' · ':''}${e.name} · ${fx(num(e.P),2)} kW`]):l==='emotor'?(DB.lib.eng||[]).filter(e=>e.en==='elektro').map(e=>[e.name,`${e.merk&&!e.name.startsWith(e.merk)?e.merk+' · ':''}${e.name}`]):[];
+const cabLibP=(l,n)=>{if(l==='jpump'){const e=findL('jpump',n);return e?num(e.P):NaN}const e=findL('eng',n);return e?engKW(e):NaN};
+const cabNew=t=>{const T=CABT[t]||CABT.eigen;return {id:uid(),t,n:T.n,lib:'',q:1,P:T.P,ph:T.ph,ctl:T.ctl,door:T.door,sig:T.sig}};
+/* plaatsingsregels */
+const cabColl=(A,B)=>num(A.x)<num(B.x)+num(B.w)-.5&&num(B.x)<num(A.x)+num(A.w)-.5&&num(A.y)<num(B.y)+num(B.h)-.5&&num(B.y)<num(A.y)+num(A.h)-.5;
+const onRail=(i,r)=>Math.abs(num(i.y)+num(i.h)/2-(num(r.y)+num(r.h)/2))<2.5&&num(i.x)>=num(r.x)-.5&&num(i.x)+num(i.w)<=num(r.x)+num(r.w)+.5;
+function cabBad(A,B){if(A.k==='lbl'||B.k==='lbl'||(A.s==='d')!==(B.s==='d')||!cabColl(A,B))return false;const a=MT(A.k),b=MT(B.k);if(a==='din'&&b==='rail')return !onRail(A,B);if(b==='din'&&a==='rail')return !onRail(B,A);return true}
+function cabInB(i,W,H){const m=i.s==='d'?15:CABM;return num(i.x)>=m-.5&&num(i.y)>=m-.5&&num(i.x)+num(i.w)<=W-m+.5&&num(i.y)+num(i.h)<=H-m+.5}
+function cabFit(c,i,tx,ty,att,mode){const d=c.data,W=val(c,'W')||600,H=val(c,'H')||800,dside=i.s==='d',m=MT(i.k),w=num(i.w),h=num(i.h),A=att||[];
+ const oth=(d.items||[]).filter(o=>o!==i&&!A.some(a=>a.o===o)&&(o.s==='d')===dside&&o.k!=='lbl');
+ const ok=(x,y)=>{const t={...i,x,y};if(!cabInB(t,W,H)||oth.some(o=>cabBad(t,o)))return false;for(const a of A){const u={...a.o,x:x+a.dx,y:y+a.dy};if(!cabInB(u,W,H)||oth.some(o=>cabBad(u,o)))return false}return true};
+ const sn=v=>Math.round(v/CABSNAP)*CABSNAP;
+ if(m==='din'){let rails=oth.filter(o=>MT(o.k)==='rail'&&num(o.w)>=w-.5).map(r=>({r,dc:Math.abs(num(r.y)+num(r.h)/2-(ty+h/2))}));
+  rails=mode==='any'?rails.sort((a,b)=>num(a.r.y)-num(b.r.y)):rails.filter(a=>a.dc<=Math.max(70,h*.75)).sort((a,b)=>a.dc-b.dc).slice(0,2);
+  for(const {r} of rails){const y=Math.round((num(r.y)+num(r.h)/2-h/2)*10)/10,lo=num(r.x),hi=num(r.x)+num(r.w)-w,nb=oth.filter(o=>MT(o.k)==='din'&&onRail(o,r));
+   const cand=[lo,hi,...nb.map(o=>num(o.x)+num(o.w)),...nb.map(o=>num(o.x)-w)];if(mode!=='any')cand.push(Math.round(tx));
+   const C=cand.filter(x=>x>=lo-.1&&x<=hi+.1&&(mode==='any'||Math.abs(x-tx)<=Math.max(80,w*1.5))).sort((a,b)=>mode==='any'?a-b:Math.abs(a-tx)-Math.abs(b-tx));for(const x of C)if(ok(x,y))return [x,y]}
+  return null}
+ if(m==='rail'||(m==='duct'&&i.k==='goot')){const x=num(i.x),y0=sn(ty);for(let s=0;s<=(mode==='any'?H:250);s+=CABSNAP)for(const y of mode==='any'?[CABM+s]:[y0+s,y0-s])if(ok(x,y))return [x,y];return null}
+ if(i.k==='gootv'){const y=num(i.y),x0=sn(tx);for(let s=0;s<=(mode==='any'?W:250);s+=CABSNAP)for(const x of mode==='any'?[CABM+s]:[x0+s,x0-s])if(ok(x,y))return [x,y];return null}
+ const mg=dside?15:CABM;if(mode==='any'){for(let y=mg;y+h<=H-mg;y+=10)for(let x=mg;x+w<=W-mg;x+=10)if(ok(x,y))return [x,y];return null}
+ const x0=sn(tx),y0=sn(ty);if(ok(x0,y0))return [x0,y0];for(let r=CABSNAP;r<=150;r+=CABSNAP){for(let t=-r;t<=r;t+=CABSNAP){for(const [x,y] of [[x0+t,y0-r],[x0+t,y0+r],[x0-r,y0+t],[x0+r,y0+t]])if(ok(x,y))return [x,y]}}return null}
+const cabAtt=(c,i)=>MT(i.k)==='rail'?(c.data.items||[]).filter(o=>o.s!=='d'&&MT(o.k)==='din'&&onRail(o,i)).map(o=>({o,dx:num(o.x)-num(i.x),dy:num(o.y)-num(i.y)})):i.s==='d'?(c.data.items||[]).filter(o=>o.pid===i.id).map(o=>({o,dx:num(o.x)-num(i.x),dy:num(o.y)-num(i.y),free:1})):[];
+/* automatische opbouw */
+function cabPlace(items,W,H){const pw=W-2*CABM,ph=H-2*CABM,out=[],G=40,gap=4,X0=CABM,X1=W-CABM;let y=CABM;
+ const duct=()=>{out.push({...cabI('goot'),x:X0,y,w:pw,h:G});y+=G+8};duct();let row=[],rw=0,rh=0;
+ const flush=()=>{if(!row.length)return true;const rowH=Math.max(rh,35)+10;if(y+rowH+G>CABM+ph)return false;const cy=Math.round(y+rowH/2);let x=X0+10,s0=X0;const segs=[];
+  row.forEach(it=>{if(MT(it.k)==='plate'&&x>X0+10)x+=4;it.x=x;it.y=cy-it.h/2;x+=it.w+gap;out.push(it);if(MT(it.k)==='plate'){segs.push([s0,it.x-3]);s0=it.x+it.w+3;x+=4}});segs.push([s0,X1]);
+  segs.forEach(([a,b])=>{if(b-a>=60)out.push({...cabI('rail'),x:a,y:cy-17.5,w:b-a,h:35})});y+=rowH+8;duct();row=[];rw=0;rh=0;return true};
  for(const it of items){if(it.br){if(rw>(pw-20)*.5&&!flush())return null;continue}if(it.w>pw-20)return null;if(rw+it.w+gap>pw-20){if(!flush())return null}row.push(it);rw+=it.w+gap;rh=Math.max(rh,it.h)}
  if(!flush())return null;return {items:out,used:y-CABM,ph}}
-function cabDoor(items,W,H){const out=[];let y=60;const cx=W/2;items.filter(i=>i.k==='hmi').forEach(i=>{i.x=cx-i.w/2;i.y=y;y+=i.h+30;out.push(i)});
- const small=items.filter(i=>!['hmi','hsh','lbl'].includes(i.k)),per=Math.max(1,Math.floor((W-80)/70));
- small.forEach((i,k)=>{const r=Math.floor(k/per),c=k%per,n=Math.min(per,small.length-r*per);i.x=cx-(n*70)/2+c*70+(70-i.w)/2;i.y=y+r*80;out.push(i);const L=cabI('lbl',i.t,'');L.w=64;L.h=14;L.x=i.x+i.w/2-32;L.y=i.y+i.h+4;L.s='d';L.auto=1;out.push(L)});
- y+=Math.ceil(small.length/per)*80+20;items.filter(i=>i.k==='hsh').forEach(i=>{i.x=W-i.w-50;i.y=H-i.h-60;out.push(i)});return out}
-MOD.cab={tag:'Vooraanzicht montageplaat en deur, zelf indelen',name:'Schakelkast-indeling',short:'Schakelkast',desc:'Bouw een schakelkast op in vooraanzicht: sleep automaten, magneetschakelaars, relais, laders, eigen printen en deurcomponenten op de montageplaat of de deur. Laat een basis opbouwen uit een vragenlijst of uit de gekoppelde Elektra-, Pompkamer- en Aandrijvingsberekening, en pas die daarna aan.',
- F:[['purpose','Waar is de kast voor?','',{t:'sel',o:[['diesel','Dieselpompcontroller (NFPA 20 / EN 12845)'],['elek','Elektrische brandpompcontroller'],['hv','Hoofdverdeler pompkamer'],['jockey','Jockeypompkast'],['eigen','Eigen opbouw (leeg)']],rr:true,w:true}],
-  ['start','Startmethode motor','',{t:'sel',o:[['DOL','Direct (DOL)'],['SD','Ster-driehoek'],['SS','Softstarter'],['FU','Frequentieregelaar']],show:c=>c.data.purpose==='elek'}],
-  ['Pm','Motorvermogen','kW',{d:1,show:c=>['elek','jockey'].includes(c.data.purpose)}],
-  ['U','Netspanning','V',{d:0}],
-  ['nsig','Aantal potentiaalvrije meldingen','',{d:0,show:c=>c.data.purpose!=='eigen',hint:'Wordt overschreven door de meldingen uit Elektra of Pompkamer als je koppelt.'}],
-  ['spd','Overspanningsbeveiliging','',{t:'sel',o:['ja','nee']}],['heat','Kastverwarming met thermostaat','',{t:'sel',o:['ja','nee']}],['meter','Energiemeter','',{t:'sel',o:['nee','ja']}],['hmi','Display op de deur','',{t:'sel',o:['ja','nee']}],
-  ['W','Breedte kast','mm',{d:0}],['H','Hoogte kast','mm',{d:0}],['D','Diepte kast','mm',{d:0}]],
- defaults:()=>({purpose:'diesel',start:'DOL',Pm:75,U:400,nsig:6,spd:'ja',heat:'ja',meter:'nee',hmi:'ja',W:600,H:800,D:210,lk:{},items:[]}),
- src(c){const p=CUR&&CUR.p,d=c.data,lk=d.lk||{},get=id=>p&&id?p.calcs.find(x=>x.id===id):null,el=get(lk.elec),rm=get(lk.room),dr=get(lk.drive);let loads=[],sigs=null,Pm=val(c,'Pm'),start=d.start;
-  if(el){loads=(el.data.loads||[]).map((l,k)=>({n:l.n,P:val(el,`loads.${k}.P`)||0,ph:String(l.ph)==='1'?1:3,pm:l.pm==='ja',start:l.start}));sigs=(el.data.sig||[]).filter(s=>s.on==='ja').map(s=>s.n);if(CST[el.data.ctrl])start=CST[el.data.ctrl]}
-  if(rm){try{const R=MOD.room.compute(rm);if(!el)loads=R.loads.map(([n,P,ph])=>({n,P,ph,pm:false,start:/jockey/i.test(n)?'DOL':'-'}));if(!sigs)sigs=MOD.room.sigs(rm,R).filter(s=>s.on!=='nee').map(s=>s.n);if(R.nE&&!dr)Pm=R.motor}catch(e){}}
-  if(dr&&dr.data.kind==='elektro')Pm=val(dr,'P');
-  return {loads,sigs,Pm,start,el,rm,dr}},
- build(c){const d=c.data,S=this.src(c),U=val(c,'U')||400,P=[],door=[],br={br:1},add=(k,t,v)=>{const i=cabI(k,t,v);(i.s==='d'?door:P).push(i);return i};
-  const sigN=S.sigs?S.sigs:Array.from({length:Math.max(0,Math.round(num(d.nsig)||0))},(_,i)=>`Melding ${i+1}`),pur=d.purpose;
-  if(pur==='eigen')return {plate:[],door:[]};
-  if(pur==='diesel'){add('mcb2','F1 Voeding 230 V');add('mcb1','F2 Acculader 1');add('mcb1','F3 Acculader 2');add('mcb1','F4 Blokverwarming motor');if(d.heat==='ja')add('mcb1','F5 Kastverwarming');if(d.spd==='ja')add('spd','F0 Overspanning');P.push(br);
-   add('lader','G1 Acculader accuset 1');add('lader','G2 Acculader accuset 2');add('pcb','A1 Besturingsprint dieselcontroller');P.push(br);
-   add('rel','K1 Startrelais accu 1');add('rel','K2 Startrelais accu 2');add('rel','K3 Stoprelais');add('rel','K4 Brandstofklep');
-   const AL=sigN.length?sigN:['Controller uit of hand','Pomp draait','Aanvraag','Startfout','Storing pomp/controller','Brandstof laag'];AL.forEach((s,i)=>add('rel',`K${11+i} ${s}`));
-   if(d.heat==='ja'){P.push(br);add('heat','E1 Kastverwarming');add('hyg','B1 Thermostaat')}
-   P.push(br);const nt=8+AL.length*3+12;for(let i=0;i<Math.ceil(nt/20);i++)add('kl20',`X${i+1} Klemmen`);add('pe','PE');
-   if(d.hmi==='ja')add('hmi','Display met meldingen en druk');add('key','Bedrijfskeuze AUT / MAN');add('pb','Handstart accu 1');add('pb','Handstart accu 2');add('pb','Stop');add('lamp','Pomp draait');add('lamp','Storing');add('lamp','Netspanning');add('uren','Urenteller')}
-  if(pur==='elek'){const Pm=S.Pm||75,I=cabIn(Pm,3,U),st=S.start||'DOL';add(I>63?'cb':'hs',`Q1 Isolatieschakelaar ${I>63?'+ vermogensschakelaar ':''}${I} A`);if(I<=63)add('cb',`Q2 Vermogensschakelaar motor ${I} A`);if(d.spd==='ja')add('spd','F0 Overspanning');add('fase','KS1 Fasebewaking');add('mcb2','F1 Stuurstroom');P.push(br);
-   if(st==='DOL')add(kmFor(I),`KM1 Motorschakelaar ${fx(Pm,0)} kW`);
-   if(st==='SD'){const k=kmFor(I/Math.sqrt(3));add(k,'KM1 Net');add(k,'KM2 Driehoek');add(kmFor(I/3),'KM3 Ster');add('trel','KT1 Ster-driehoek')}
-   if(st==='SS'){const s=add('ss',`U1 Softstarter ${fx(Pm,0)} kW`);if(I>60){s.w=90;s.h=200}add(kmFor(I),'KM1 Bypass / nood')}
-   if(st==='FU'){const f=add('fu',`U1 Frequentieregelaar ${fx(Pm,0)} kW`);if(Pm>45){f.w=200;f.h=400}add(kmFor(I),'KM1 Bypass (nood, direct)')}
-   P.push(br);add('trafo','T1 Stuurtrafo');add('psu','G1 Voeding 24 V');add('plc','A1 Pompbesturing');P.push(br);
-   const AL=sigN.length?sigN:['Controller uit of hand','Pomp draait','Aanvraag','Startfout','Fasefout','Storing'];AL.forEach((s,i)=>add('rel',`K${11+i} ${s}`));if(d.heat==='ja'){add('heat','E1 Kastverwarming');add('hyg','B1 Thermostaat')}
-   P.push(br);for(let i=0;i<Math.ceil((6+AL.length*3)/20);i++)add('kl20',`X${i+1} Klemmen`);add('pe','PE');
-   if(d.hmi==='ja')add('hmi','Display met druk, stroom en meldingen');add('hsh','Q1 Handgreep');add('key','Bedrijfskeuze AUT / MAN');add('pb','Handstart');add('pb','Stop');add('estop','Noodstart (mechanisch)');add('lamp','Pomp draait');add('lamp','Netspanning');add('lamp','Storing');add('amp','Stroommeter')}
-  if(pur==='hv'||pur==='jockey'){const L=pur==='hv'?S.loads.filter(l=>!l.pm):[{n:'Jockeypomp',P:S.Pm||1.1,ph:3,start:'DOL'}],tot=L.reduce((s,l)=>s+l.P,0),Im=cabIn(Math.max(tot,1),3,U);
-   add('hs',`Q1 Hoofdschakelaar ${Math.max(Im,32)} A`);if(d.spd==='ja')add('spd','F0 Overspanning');add('fase','KS11 Fasebewaking');if(d.meter==='ja')add('meter','P1 Energiemeter');add('trafo','T11 Stuurtrafo 230-400/24 V');add('mcb2','F10 Stuurstroom');P.push(br);
-   L.forEach((l,i)=>{const I=cabIn(l.P,l.ph,U),mot=/jockey|pomp|motor/i.test(l.n)&&l.ph===3;if(mot){add('mpcb',`Q${41+i} ${l.n} ${fx(l.P,1)} kW`)}else add(l.ph===3?'mcb3':'mcb2',`F${41+i} ${l.n} C${I}`)});P.push(br);
-   L.forEach((l,i)=>{if(/jockey|pomp|motor/i.test(l.n)&&l.ph===3){add(kmFor(cabIn(l.P,3,U)),`KM${41+i} ${l.n}`);add('trel',`KV${41+i} Looptijd ${l.n}`)}else if(/verwarming|tracing/i.test(l.n))add('kms',`KM${41+i} ${l.n}`)});
-   P.push(br);sigN.forEach((s,i)=>add('rel',`K${101+i} ${s}`));if(d.heat==='ja'){add('heat','E1 Kastverwarming');add('hyg','B1 Thermostaat')}
-   P.push(br);for(let i=0;i<Math.max(1,Math.ceil((L.length*5+sigN.length*3)/20));i++)add('kl20',`X${i+1} Klemmen`);add('pe','PE');
-   add('hsh','Q1 Handgreep');if(d.hmi==='ja'&&pur==='hv')add('hmi','Display / meldingen');L.filter(l=>/jockey/i.test(l.n)).forEach(l=>{add('sel',`${l.n} AUT-0-HAND`);add('lamp',`${l.n} in bedrijf`)});add('lamp','Storing');add('lamp','Netspanning');add('pb','Reset melding')}
-  return {plate:P,door}},
+function cabDoor(items,W,H){const out=[],cx=W/2;let y=50;items.filter(i=>i.k==='hmi').forEach(i=>{i.x=cx-i.w/2;i.y=y;y+=i.h+30;out.push(i)});
+ const small=items.filter(i=>!['hmi','hsh','lbl','fan'].includes(i.k)),cw=Math.max(70,...small.map(i=>i.w+12)),rhh=Math.max(30,...small.map(i=>i.h))+34,per=Math.max(1,Math.floor((W-80)/cw));
+ small.forEach((i,k)=>{const r=Math.floor(k/per),cc=k%per,n=Math.min(per,small.length-r*per);i.x=Math.round(cx-(n*cw)/2+cc*cw+(cw-i.w)/2);i.y=y+r*rhh;out.push(i);const L=cabI('lbl',i.t,'');L.w=cw-6;L.h=14;L.x=i.x+i.w/2-L.w/2;L.y=i.y+i.h+4;L.auto=1;L.pid=i.id;out.push(L)});
+ items.filter(i=>i.k==='hsh').forEach(i=>{i.x=W-i.w-45;i.y=H-i.h-60;out.push(i)});items.filter(i=>i.k==='fan').forEach((i,k)=>{i.x=40+k*(i.w+20);i.y=H-i.h-40;out.push(i)});return out}
+MOD.cab={tag:'Verbruikers kiezen, kast opbouwen en indelen',name:'Schakelkast-indeling',short:'Schakelkast',desc:'Kies eerst wat de kast moet voeden of aansturen: jockeypomp, brandpomp, elektromotoren, muurroosters, brandmeldcentrale, verwarming en meer, uit de bibliotheek of zelf ingevuld. De module bouwt daaruit een basis met hoofdschakelaar, beveiliging, schakelen, relais en klemmen op DIN-rails tussen kabelgoten, en een deur met bediening. Daarna pas je de indeling aan: componenten klikken alleen op een rail of op een vrije plek, en elke stap is ongedaan te maken.',
+ F:[['U','Netspanning','V',{d:0}],['Uc','Stuurspanning','',{t:'sel',o:[['24','24 V DC (voeding in de kast)'],['230','230 V AC']]}],
+  ['spd','Overspanningsbeveiliging','',{t:'sel',o:['ja','nee']}],['heat','Kastverwarming met thermostaat','',{t:'sel',o:['ja','nee']}],['meter','Energiemeter','',{t:'sel',o:['nee','ja']}],['hmi','Display op de deur','',{t:'sel',o:['nee','ja']}],
+  ['nsig','Extra potentiaalvrije meldingen','',{d:0}],['W','Breedte kast','mm',{d:0}],['H','Hoogte kast','mm',{d:0}],['D','Diepte kast','mm',{d:0}]],
+ defaults:()=>({U:400,Uc:'24',spd:'ja',heat:'ja',meter:'nee',hmi:'nee',nsig:0,W:600,H:800,D:250,lk:{},cons:[],items:[]}),
+ tot(c){const U=val(c,'U')||400,C=(c.data.cons||[]).filter(r=>CABT[r.t]);let P=0,Ib=0,Pf=0;C.forEach(r=>{const q=Math.max(1,Math.round(num(r.q)||1)),p=(num(r.P)||0)*q,ph=String(r.ph)==='3'?3:1;if(r.t==='fpe'){Pf+=p;return}P+=p;Ib+=cabA(p,ph,U)/(ph===1?3:1)});return {P,Pf,Ib,In:cabIn(Math.max(P,1),3,U)}},
+ build(c){const d=c.data,U=val(c,'U')||400,C=(d.cons||[]).filter(r=>CABT[r.t]),br={br:1},T0=this.tot(c);
+  const inf=[],prot=[],sw=[],pl=[],rel=[],door=[],mk=(k,t,v)=>cabI(k,t,v);let nt=0;
+  const twoP=ph=>ph===3?'mcb3':'mcb2',need24=d.Uc==='24'||C.some(r=>['od24','dc24'].includes(r.ctl));
+  const anyF=C.some(r=>r.t!=='fpe');if(anyF||!C.length){const In=T0.In;inf.push(In>125?mk('cb',`Q1 Hoofdschakelaar ${In} A`):mk('hs',`Q1 Hoofdschakelaar ${Math.max(In,32)} A`));door.push(mk('hsh','Q1 Hoofdschakelaar'))}
+  if(d.spd==='ja')inf.push(mk('spd','F0 Overspanning'));inf.push(mk('fase','KS1 Fasebewaking'));if(d.meter==='ja')inf.push(mk('meter','P1 Energiemeter'));
+  inf.push(mk('mcb2','F1 Stuurstroom'));if(need24){inf.push(mk('psu','G1 Voeding 24 V DC'));inf.push(mk('mcb1','F2 24 V DC'))}
+  const kh=[];if(d.heat==='ja'){inf.push(mk('mcb1','F3 Kastverwarming'));kh.push(mk('heat','E1 Kastverwarming'),mk('hyg','B1 Thermostaat kast'))}
+  let anySig=false;
+  C.forEach((r,k)=>{const T=CABT[r.t],g=k+1,q=Math.max(1,Math.round(num(r.q)||1)),Pp=num(r.P)||0,ph=String(r.ph)==='3'?3:1,nm=r.n||T.n,ctl=T.ctls.includes(r.ctl)?r.ctl:T.ctl,dr=r.door==='ja',sg=r.sig==='ja';if(sg)anySig=true;
+   if(r.t==='dctl'){prot.push(mk('mcb2',`F${g}1 ${nm}: voeding 230 V`),mk('mcb1',`F${g}2 Acculader 1`),mk('mcb1',`F${g}3 Acculader 2`),mk('mcb1',`F${g}4 Blokverwarming motor`));
+    pl.push(mk('lader',`G${g}1 Acculader accuset 1`),mk('lader',`G${g}2 Acculader accuset 2`),mk('pcb',`A${g} Besturingsprint dieselmotor`));
+    ['Startrelais accu 1','Startrelais accu 2','Stoprelais','Brandstofklep'].forEach((s,j)=>rel.push(mk('rel',`K${g}${j+1} ${s}`)));
+    if(sg)['Controller uit of hand','Pomp draait','Aanvraag','Startfout','Storing pomp/controller','Brandstof laag'].forEach((s,j)=>rel.push(mk('rel',`K${g}${j+5} ${s}`)));
+    if(dr){if(d.hmi==='ja')door.push(mk('hmi',`${nm}: display`));door.push(mk('key',`S${g}1 AUT / MAN`),mk('pb',`S${g}2 Handstart accu 1`),mk('pb',`S${g}3 Handstart accu 2`),mk('pb',`S${g}4 Stop`),mk('lamp',`H${g}1 Pomp draait`),mk('lamp',`H${g}2 Storing`),mk('uren',`P${g} Urenteller`))}
+    nt+=12+(sg?12:0);return}
+   if(T.grp){const I=cabIn(Pp*q,1,U);prot.push(mk(ctl==='od24'?'mcb1':'mcb2',`F${g} ${nm}${q>1?` (${q}×)`:''}${ctl==='od24'?' 24 V':` C${I}`}`));rel.push(mk('rel',`K${g} ${nm} open/dicht`));
+    if(sg)for(let j=0;j<q;j++)rel.push(mk('rel',`K${g}.${j+1} ${nm}${q>1?' '+(j+1):''} stand`));if(dr)door.push(mk('sel',`S${g} ${nm} AUT-OPEN`),mk('lamp',`H${g} ${nm} open`));nt+=q*3+(sg?q*2:0);return}
+   for(let j=0;j<q;j++){const tg=q>1?`${g}.${j+1}`:`${g}`,lb=`${nm}${q>1?' '+(j+1):''}`,I=cabIn(Pp,ph,U),fire=r.t==='fpe';
+    const pre=fire?inf:prot,mot=T.mot||ctl==='DOL';
+    if(CMOT.includes(ctl)&&mot){const pk=ctl==='FU'?(I<=63?'mcb3':'cb'):mpFor(I),dsc=fire?' (vóór Q1)':'';
+     if(fire&&ctl==='feed')pre.push(mk(I<=63?'mcb3':'cb',`Q${tg} Voeding ${lb} ${I} A${dsc}`));else pre.push(mk(pk,`Q${tg} ${lb} ${fx(Pp,Pp<10?2:0)} kW${dsc}`));
+     if(ctl==='DOL')sw.push(mk(kmFor(I),`KM${tg} ${lb}`));
+     if(ctl==='SD'){const kk=kmFor(I/Math.sqrt(3));sw.push(mk(kk,`KM${tg}1 ${lb} net`),mk(kk,`KM${tg}2 driehoek`),mk(kmFor(I/3),`KM${tg}3 ster`),mk('trel',`KT${tg} ster-driehoek`))}
+     if(ctl==='SS'){(I<=32?sw:pl).push(mk(I<=32?'ss':'ssl',`U${tg} Softstarter ${lb}`));if(fire)sw.push(mk(kmFor(I),`KM${tg} bypass ${lb}`))}
+     if(ctl==='FU'){const f=mk('fu',`U${tg} Frequentieregelaar ${lb}`);if(Pp>45){f.w=200;f.h=400}else if(Pp<=4){f.w=90;f.h=200}pl.push(f);if(fire)sw.push(mk(kmFor(I),`KM${tg} bypass ${lb}`))}
+     if(r.t==='jockey'&&ctl!=='feed')rel.push(mk('trel',`KT${tg} Min. looptijd ${lb}`),mk('rel',`K${tg}0 Drukschakelaar ${lb}`));
+     if(sg){rel.push(mk('rel',`K${tg}1 ${lb} in bedrijf`),mk('rel',`K${tg}2 ${lb} storing`))}
+     if(dr&&ctl!=='feed'){door.push(mk('sel',`S${tg} ${lb} AUT-0-HAND`),mk('lamp',`H${tg}1 ${lb} in bedrijf`),mk('lamp',`H${tg}2 ${lb} storing`));if(fire)door.push(mk('amp',`P${tg} Stroom ${lb}`))}
+     nt+=(ph===3?4:2)+(sg?4:0)+(r.t==='jockey'?2:0);continue}
+    if(ctl==='lock'){prot.push(mk('mcb2',`F${tg} ${lb} (vergrendelbaar)`,'vergrendelbaar, rood gemarkeerd'))}
+    else if(ctl==='dc24'){prot.push(mk('mcb1',`F${tg} ${lb} 24 V`))}
+    else if(ctl==='rcd'||ctl==='trace'){prot.push(mk(ph===3?'rcd4':'rcd2',`F${tg}0 Aardlek ${lb}`),mk(twoP(ph),`F${tg} ${lb} C${I}`));if(ctl==='trace')rel.push(mk('tctl',`A${tg} Tracingregelaar ${lb}`))}
+    else{prot.push(mk(I>63?'cb':twoP(ph),`F${tg} ${lb} C${I}`));if(ctl==='km'||ctl==='thermo')sw.push(mk(kmFor(I),`KM${tg} ${lb}`));if(CMOT.includes(ctl)&&ctl!=='feed')sw.push(mk(kmFor(I),`KM${tg} ${lb}`))}
+    if(sg)rel.push(mk('rel',`K${tg} ${lb} storing`));if(dr)door.push(mk('lamp',`H${tg} ${lb} in bedrijf`));nt+=(ph===3?4:2)+(sg?2:0)+(ctl==='thermo'?2:0)}});
+  const ns=Math.max(0,Math.round(num(d.nsig)||0));for(let j=0;j<ns;j++)rel.push(mk('rel',`K9${j+1} Melding ${j+1}`));nt+=ns*2+4;
+  door.push(mk('lamp','H1 Netspanning'));if(anySig)door.push(mk('lamp','H2 Verzamelstoring'),mk('pb','S1 Reset / lamptest'));if(d.hmi==='ja'&&!C.some(r=>r.t==='dctl'))door.unshift(mk('hmi','Display'));
+  const kl=[];for(let j=0;j<Math.max(1,Math.ceil(nt/20));j++)kl.push(mk('kl20',`X${j+1} Klemmen`));
+  return {plate:[...inf,br,...prot,br,...sw,br,...pl,br,...rel,br,...kl,mk('pe','PE'),...kh],door}},
  autobuild(c){const d=c.data,B=this.build(c);let lay=null,W=val(c,'W'),H=val(c,'H');
   const tryS=[[W,H],...CABSZ.filter(([w,h])=>w*h>=W*H)].filter(([w,h])=>w>0&&h>0);for(const [w,h] of tryS){const L=cabPlace(B.plate.map(x=>x.br?x:{...x}),w,h);if(L&&L.used<=.85*L.ph){lay=L;W=w;H=h;break}}
   if(!lay){const [w,h]=CABSZ[CABSZ.length-1];lay=cabPlace(B.plate,w,h)||{items:B.plate.filter(x=>!x.br)};W=w;H=h}
-  d.W=W;d.H=H;delete (d._links||{}).W;d.items=[...lay.items,...cabDoor(B.door,W,H)]},
+  d.W=W;d.H=H;delete (d._links||{}).W;delete (d._links||{}).H;d.items=[...lay.items,...cabDoor(B.door,W,H)]},
  compute(c){const d=c.data,W=val(c,'W')||600,H=val(c,'H')||800,it=d.items||[],P=it.filter(i=>i.s!=='d'),Dd=it.filter(i=>i.s==='d');
-  const area=(W-2*CABM)*(H-2*CABM),comp=P.filter(i=>!['rail','goot','gootv'].includes(i.k)),used=comp.reduce((s,i)=>s+num(i.w)*num(i.h),0);
-  const out=it.filter(i=>{const m=i.s==='d'?0:CABM;return num(i.x)<m-1||num(i.y)<m-1||num(i.x)+num(i.w)>W-m+1||num(i.y)+num(i.h)>H-m+1});
-  const ov=[];const solid=x=>!['rail','goot','gootv','lbl'].includes(x.k);for(let a=0;a<it.length;a++)for(let b=a+1;b<it.length;b++){const A=it[a],B=it[b];if(A.s!==B.s||!solid(A)||!solid(B))continue;if(num(A.x)<num(B.x)+num(B.w)-.5&&num(B.x)<num(A.x)+num(A.w)-.5&&num(A.y)<num(B.y)+num(B.h)-.5&&num(B.y)<num(A.y)+num(A.h)-.5)ov.push([A,B])}
-  const ar=it.filter(i=>i.k==='rail'&&i.s!=='d'),onRail=comp.filter(i=>ar.some(r=>num(i.y)<num(r.y)+num(r.h)&&num(i.y)+num(i.h)>num(r.y)));const railL=ar.reduce((s,r)=>s+num(r.w),0),railU=onRail.reduce((s,i)=>s+num(i.w)+6,0);
-  const bom={};it.filter(i=>!(i.k==='lbl'&&i.auto)).forEach(i=>{const K=CABK[i.k]||{n:i.k},key=i.k+'|'+(i.v||'')+(['rail','goot','gootv'].includes(i.k)?'':'|'+(i.k==='pcb'?i.t:''));(bom[key]=bom[key]||{n:K.n+(i.k==='pcb'&&i.t?`: ${i.t}`:''),v:i.v||'',q:0,L:0,tags:[]});bom[key].q++;bom[key].L+=['rail','goot','gootv'].includes(i.k)?Math.max(num(i.w),num(i.h)):0;const tg=String(i.t||'').split(' ')[0];if(tg&&/^[A-Z]+\d/.test(tg))bom[key].tags.push(tg)});
-  return {W,H,D:val(c,'D'),P,Dd,comp,fill:used/area,out,ov,railL,railU,railFree:railL?1-railU/railL:NaN,bom:Object.values(bom)}},
- outputs(c){const R=this.compute(c);return {W:{l:'Breedte kast',v:R.W,u:'mm'},H:{l:'Hoogte kast',v:R.H,u:'mm'},n:{l:'Aantal componenten',v:R.comp.length+R.Dd.length,u:''},fill:{l:'Bezetting montageplaat',v:R.fill*100,u:'%'}}},
- svg(c,side,R,ed){const d=c.data,W=R.W,H=R.H,sel=ed&&STATE.cab&&STATE.cab.sel;let s=`<rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="light-dark(#d5d9de,#2a2f36)" stroke="var(--mut)" stroke-width="2"/>`;
+  const area=(W-2*CABM)*(H-2*CABM),comp=P.filter(i=>!['rail','duct'].includes(MT(i.k))),used=comp.reduce((s,i)=>s+num(i.w)*num(i.h),0);
+  const out=it.filter(i=>!cabInB(i,W,H)),rails=P.filter(i=>MT(i.k)==='rail'),flo=P.filter(i=>MT(i.k)==='din'&&!rails.some(r=>onRail(i,r))),wrong=it.filter(i=>(MT(i.k)==='door')!==(i.s==='d'));
+  const ov=[];for(let a=0;a<it.length;a++)for(let b=a+1;b<it.length;b++)if(cabBad(it[a],it[b]))ov.push([it[a],it[b]]);
+  const railL=rails.reduce((s,r)=>s+num(r.w),0),railU=P.filter(i=>MT(i.k)==='din'&&!flo.includes(i)).reduce((s,i)=>s+num(i.w),0);
+  const bom={};it.filter(i=>!(i.k==='lbl'&&i.auto)).forEach(i=>{const K=CABK[i.k]||{n:i.k},len=['rail','duct'].includes(MT(i.k)),key=i.k+'|'+(i.v||'')+(i.k==='pcb'?'|'+i.t:'');(bom[key]=bom[key]||{n:K.n+(i.k==='pcb'&&i.t?`: ${i.t}`:''),v:i.v||'',q:0,L:0,tags:[]});bom[key].q++;bom[key].L+=len?Math.max(num(i.w),num(i.h)):0;const tg=String(i.t||'').split(' ')[0];if(tg&&/^[A-Z]+\d/.test(tg))bom[key].tags.push(tg)});
+  return {W,H,D:val(c,'D'),P,Dd,comp,fill:used/area,out,ov,flo,wrong,railL,railU,railFree:railL?1-railU/railL:NaN,bom:Object.values(bom),T:this.tot(c)}},
+ outputs(c){const R=this.compute(c);return {W:{l:'Breedte kast',v:R.W,u:'mm'},H:{l:'Hoogte kast',v:R.H,u:'mm'},P:{l:'Vermogen via hoofdschakelaar',v:R.T.P,u:'kW'},I:{l:'Hoofdschakelaar',v:R.T.In,u:'A'},n:{l:'Aantal componenten',v:R.comp.length+R.Dd.length,u:''},fill:{l:'Bezetting montageplaat',v:R.fill*100,u:'%'}}},
+ svg(c,side,R,ed){const d=c.data,W=R.W,H=R.H,S=STATE.cab||{},sel=ed&&S.sel,bad=ed&&S.bad;let s=`<rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="light-dark(#d5d9de,#2a2f36)" stroke="var(--mut)" stroke-width="2"/>`;
   if(side==='p')s+=`<rect x="${CABM-10}" y="${CABM-10}" width="${W-2*CABM+20}" height="${H-2*CABM+20}" fill="light-dark(#f2f4f6,#1d2127)" stroke="var(--line)"/>`;
   else s+=`<rect x="12" y="12" width="${W-24}" height="${H-24}" rx="6" fill="light-dark(#e6e9ec,#252a31)" stroke="var(--mut)"/><rect x="${W-26}" y="${H/2-50}" width="10" height="100" rx="4" fill="var(--mut)"/>`;
-  const L=(d.items||[]).filter(i=>(i.s==='d'?'d':'p')===side),z=k=>['goot','gootv'].includes(k)?0:k==='rail'?1:2;
-  L.slice().sort((a,b)=>z(a.k)-z(b.k)).forEach(i=>{const K=CABK[i.k]||{f:'#ddd',n:i.k},x=num(i.x),y=num(i.y),w=num(i.w),h=num(i.h),on=sel===i.id,dark=['hmi','pb','sel','key','estop','lamp'].includes(i.k);
-   const txt=i.t||K.n,fs=Math.max(4.5,Math.min(9,Math.min(w,h)/4.5)),vert=w<34&&h>w*1.5&&!K.round;
-   let g;if(i.k==='goot'||i.k==='gootv')g=`<rect width="${w}" height="${h}" fill="${K.f}" stroke="#9aa1ab" stroke-dasharray="6 4"/>`;
-   else if(i.k==='rail')g=`<rect width="${w}" height="${h}" fill="${K.f}" stroke="#9aa1ab"/><line x1="0" x2="${w}" y1="${h/2}" y2="${h/2}" stroke="#9aa1ab" stroke-dasharray="3 6"/>`;
+  const L=(d.items||[]).filter(i=>(i.s==='d'?'d':'p')===side),z=k=>MT(k)==='duct'?0:MT(k)==='rail'?1:2;
+  L.slice().sort((a,b)=>z(a.k)-z(b.k)).forEach(i=>{const K=CABK[i.k]||{f:'#ddd',n:i.k},x=num(i.x),y=num(i.y),w=num(i.w),h=num(i.h),on=sel===i.id,dark=['hmi'].includes(i.k);
+   const txt=i.t||K.n,fs=Math.max(4.5,Math.min(9,Math.min(w,h)/4.5)),vert=w<34&&h>w*1.5&&!K.round;let g;
+   if(MT(i.k)==='duct')g=`<rect width="${w}" height="${h}" fill="${K.f}" stroke="#9aa1ab" stroke-dasharray="6 4"/>`;
+   else if(i.k==='rail')g=`<rect width="${w}" height="${h}" fill="${K.f}" stroke="#9aa1ab"/><rect x="0" y="${h/2-12.5}" width="${w}" height="25" fill="none" stroke="#9aa1ab"/>${Array.from({length:Math.max(0,Math.floor(w/25))},(_,k)=>`<rect x="${k*25+9}" y="${h/2-2.5}" width="7" height="5" rx="2" fill="#9aa1ab"/>`).join('')}`;
    else if(K.round)g=`<rect width="${w}" height="${h}" rx="4" fill="#cfd4da" stroke="#9aa1ab"/><circle cx="${w/2}" cy="${h/2}" r="${Math.min(w,h)/2-4}" fill="${K.f}" stroke="#333"/>`;
-   else g=`<rect width="${w}" height="${h}" rx="2" fill="${K.f}" stroke="#555" stroke-width=".8"/>`+(i.k==='hmi'?`<rect x="8" y="8" width="${w-16}" height="${h-36}" fill="#3f6fb5"/>`:'')+(i.k.startsWith('mcb')||i.k.startsWith('rcd')||i.k==='mpcb'?`<rect x="${w/2-4}" y="${h/2-10}" width="8" height="20" fill="#333"/>`:'');
-   const lab=i.k==='rail'||i.k.startsWith('goot')||(K.round&&!ed)?'':vert?`<text transform="translate(${w/2+fs/3},${h-6}) rotate(-90)" font-size="${fs}" fill="${dark?'#fff':'#111'}">${esc(txt.slice(0,Math.floor((h-10)/(fs*.55))))}</text>`:`<text x="${w/2}" y="${h-(i.k==='hmi'?12:Math.max(5,h/2-fs/2-2))}" text-anchor="middle" font-size="${fs}" fill="${dark&&i.k==='hmi'?'#fff':'#111'}">${esc(txt.slice(0,Math.max(3,Math.floor(w/(fs*.55)))))}</text>`;
-   s+=`<g transform="translate(${x},${y})"${ed?` data-ci="${i.id}" style="cursor:move"`:''}><title>${esc(txt)}${i.v?' · '+esc(i.v):''}</title>${g}${K.round&&ed?'':lab}${on?`<rect x="-3" y="-3" width="${w+6}" height="${h+6}" fill="none" stroke="var(--s1)" stroke-width="3"/>`:''}</g>`});
+   else g=`<rect width="${w}" height="${h}" rx="2" fill="${K.f}" stroke="#555" stroke-width=".8"/>`+(i.k==='hmi'?`<rect x="8" y="8" width="${w-16}" height="${h-36}" fill="#3f6fb5"/>`:'')+(/^(mcb|rcd|mpcb)/.test(i.k)?`<rect x="${w/2-4}" y="${h/2-10}" width="8" height="20" fill="#333"/>`:'')+(MT(i.k)==='plate'?[[4,4],[w-4,4],[4,h-4],[w-4,h-4]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.6" fill="#666"/>`).join(''):'');
+   const lab=i.k==='rail'||MT(i.k)==='duct'||(K.round&&!ed)?'':vert?`<text transform="translate(${w/2+fs/3},${h-6}) rotate(-90)" font-size="${fs}" fill="#111">${esc(txt.slice(0,Math.floor((h-10)/(fs*.55))))}</text>`:`<text x="${w/2}" y="${h-(i.k==='hmi'?12:Math.max(5,h/2-fs/2-2))}" text-anchor="middle" font-size="${fs}" fill="${dark?'#fff':'#111'}">${esc(txt.slice(0,Math.max(3,Math.floor(w/(fs*.55)))))}</text>`;
+   const fl=R.flo.includes(i);s+=`<g transform="translate(${x},${y})"${ed?` data-ci="${i.id}" style="cursor:move"`:''}><title>${esc(txt)}${i.v?' · '+esc(i.v):''}</title>${g}${K.round&&ed?'':lab}${fl?`<rect x="-2" y="-2" width="${w+4}" height="${h+4}" fill="none" stroke="var(--warn,#e08a00)" stroke-width="2" stroke-dasharray="4 3"/>`:''}${bad===i.id?`<rect x="-3" y="-3" width="${w+6}" height="${h+6}" fill="rgba(220,40,40,.15)" stroke="var(--bad)" stroke-width="3"/>`:on?`<rect x="-3" y="-3" width="${w+6}" height="${h+6}" fill="none" stroke="var(--s1)" stroke-width="3"/>`:''}</g>`});
   R.ov.forEach(([A,B])=>{if((A.s==='d'?'d':'p')!==side)return;const x=Math.max(num(A.x),num(B.x)),y=Math.max(num(A.y),num(B.y)),x2=Math.min(num(A.x)+num(A.w),num(B.x)+num(B.w)),y2=Math.min(num(A.y)+num(A.h),num(B.y)+num(B.h));s+=`<rect x="${x}" y="${y}" width="${x2-x}" height="${y2-y}" fill="rgba(220,40,40,.35)" stroke="var(--bad)"/>`});
   return `<svg viewBox="-10 -10 ${W+20} ${H+20}" ${ed?'id="cabsvg" tabindex="0" ':''}role="img" aria-label="${side==='d'?'Deur':'Montageplaat'} schakelkast" style="width:100%;height:auto;display:block;touch-action:none;max-height:${ed?'78vh':'none'}">${s}</svg>`},
- linkSec(c){const p=CUR&&CUR.p,d=c.data,lk=d.lk||{};if(!p)return '<p class="hint">Koppelen met Elektra, Pompkamer of Aandrijving kan binnen een project.</p>';
-  return `<div class="grid">${[['elec','Elektra & schakelkast'],['room','Pompkamer-ontwerp'],['drive','Aandrijving & koppel']].map(([t,l])=>{const L=p.calcs.filter(x=>x.type===t);return `<div class="fl"><label>${l}</label><select data-f="lk.${t}" data-rr><option value="">${L.length?'niet koppelen':'geen in dit project'}</option>${L.map(x=>`<option value="${x.id}"${lk[t]===x.id?' selected':''}>${esc(x.title)}</option>`).join('')}</select></div>`}).join('')}</div>`},
- view(c){const d=c.data,p=CUR&&CUR.p;if(p&&!d._auto){d._auto=1;d.lk=d.lk||{};['elec','room','drive'].forEach(t=>{const x=p.calcs.find(y=>y.type===t);if(x&&!d.lk[t])d.lk[t]=x.id})}
-  STATE.cab=STATE.cab&&STATE.cab.cid===c.id?STATE.cab:{cid:c.id,side:'p',sel:null};const S=this.src(c);
-  const cats=[...new Set(Object.values(CABK).map(k=>k.c))];
-  return sec('Basis opbouwen',`<p class="hint" style="margin-top:0">Beantwoord de vragen of koppel een berekening uit het project. “Basis opbouwen” zet de componenten op rails met kabelgoten, kiest een kastmaat met ca. 20 % reserve en vult de deur. Daarna kun je alles verslepen, aanpassen, toevoegen of verwijderen.</p>${this.linkSec(c)}${flds(c,this.F.filter(f=>!['W','H','D'].includes(f[0])))}
-   <p class="hint">${S.el||S.rm?`Uit het project: ${S.loads.length} verbruikers${S.sigs?`, ${S.sigs.length} meldingen`:''}${S.dr?`, motor ${fx(S.Pm,1)} kW`:''}.`:'Geen koppeling: de vragenlijst wordt gebruikt.'}</p>
-   <div class="cabbtn" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-cab="build">Basis opbouwen</button><button data-cab="tpl-diesel">Sjabloon dieselpompcontroller (800 × 600)</button><button data-cab="tpl-hv">Sjabloon hoofdverdeler pompkamer (800 × 800)</button></div>`)
-  +sec('Kast',`${flds(c,this.F.filter(f=>['W','H','D'].includes(f[0])))}<p class="hint">Gangbare maten (b × h): ${CABSZ.map(x=>x.join(' × ')).join(', ')} mm. Montageplaat = kast − 2 × ${CABM} mm.</p>`)
-  +`<section class="card"><div class="head" style="margin-bottom:8px"><h2 style="margin:0">Indeling</h2><div class="acts"><div class="seg" role="tablist"><button class="sm${STATE.cab.side==='p'?' pri':''}" data-cab="side-p">Montageplaat</button><button class="sm${STATE.cab.side==='d'?' pri':''}" data-cab="side-d">Deur</button></div></div></div>
-   <div class="cabed"><div class="cabpal">${cats.map(ct=>`<details${ct==='Beveiliging'||(ct==='Deur')?' open':''}><summary>${esc(ct)}</summary>${Object.entries(CABK).filter(([,k])=>k.c===ct).map(([key,k])=>`<button class="sm cabp" draggable="true" data-pk="${key}" title="Klik om toe te voegen of sleep naar de kast"><i style="background:${k.f}"></i>${esc(k.n)}</button>`).join('')}</details>`).join('')}<p class="hint">Sleep naar de kast, of klik om toe te voegen. Verplaatsen: slepen of pijltjestoetsen. Delete verwijdert.</p></div>
+ linkSec(c){const p=CUR&&CUR.p,lk=c.data.lk||{};if(!p)return '<p class="hint">Overnemen uit Elektra of Pompkamer kan binnen een project.</p>';
+  return `<div class="grid">${[['elec','Elektra & schakelkast'],['room','Pompkamer-ontwerp']].map(([t,l])=>{const L=p.calcs.filter(x=>x.type===t);return `<div class="fl"><label>${l}</label><select data-f="lk.${t}" data-rr><option value="">${L.length?'niet koppelen':'geen in dit project'}</option>${L.map(x=>`<option value="${x.id}"${lk[t]===x.id?' selected':''}>${esc(x.title)}</option>`).join('')}</select></div>`}).join('')}</div>`},
+ consTbl(c){const L=c.data.cons||[];if(!L.length)return '<p class="hint">Nog geen verbruikers. Kies hierboven wat de kast moet voeden of aansturen, of neem ze over uit het project.</p>';
+  const so=(k,key,o,v)=>`<select data-cc="${k}.${key}">${o.map(([a,b])=>`<option value="${esc(a)}"${String(v)===String(a)?' selected':''}>${esc(b)}</option>`).join('')}</select>`,yn=[['ja','ja'],['nee','nee']],f=(l,h,cl='')=>`<div class="fl ${cl}"><label>${l}</label>${h}</div>`;
+  return L.map((r,k)=>{const T=CABT[r.t]||CABT.eigen;return `<div class="cabrow"><div class="cabrh"><b>${k+1}.</b>${so(k,'t',Object.entries(CABT).map(([a,t])=>[a,t.n]),r.t)}<button class="sm" data-cab="cdel-${k}" aria-label="Verbruiker ${k+1} verwijderen" title="Verwijderen">✕</button></div><div class="cabrf">
+   ${f('Omschrijving',`<input data-cc="${k}.n" value="${esc(r.n||'')}">`,'w2')}${T.lib?f('Uit bibliotheek',so(k,'lib',[['','eigen invoer'],...cabLibOpts(T.lib)],r.lib||''),'w2'):''}${f('Aantal',`<input data-cc="${k}.q" value="${esc(String(r.q??1))}" inputmode="decimal">`)}${f('kW per stuk',`<input data-cc="${k}.P" value="${esc(String(r.P??''))}" inputmode="decimal">`)}${f('Voeding',so(k,'ph',[['1','1~ 230 V'],['3','3~ 400 V']],r.ph))}${f('Aansturing',so(k,'ctl',T.ctls.map(x=>[x,CTL[x]]),T.ctls.includes(r.ctl)?r.ctl:T.ctl),'w2')}${f('Bediening op deur',so(k,'door',yn,r.door))}${f('Meldingen',so(k,'sig',yn,r.sig))}</div></div>`}).join('')},
+ view(c){const d=c.data,p=CUR&&CUR.p;if(!Array.isArray(d.cons))d.cons=[];if(p&&!d._auto2){d._auto2=1;d.lk=d.lk||{};['elec','room'].forEach(t=>{const x=p.calcs.find(y=>y.type===t);if(x&&!d.lk[t])d.lk[t]=x.id})}
+  STATE.cab=STATE.cab&&STATE.cab.cid===c.id?STATE.cab:{cid:c.id,side:'p',sel:null,undo:[],redo:[]};const T=this.tot(c),lk=d.lk||{},hasSrc=p&&(lk.elec||lk.room);
+  const side=STATE.cab.side,cats=[...new Set(Object.values(CABK).filter(k=>(k.m==='door')===(side==='d')).map(k=>k.c))];
+  return sec('1. Wat moet de kast voeden of aansturen?',`<p class="hint" style="margin-top:0">Voeg de verbruikers toe. Kies bij pompen en motoren het type uit de bibliotheek (Kennis → Bibliotheek → Jockeypompen of Motoren), of vul het vermogen zelf in. Per verbruiker kies je de aansturing, of er bediening op de deur komt en of er meldingen naar het alarmpaneel gaan.</p>
+   <div class="cabadd">${Object.entries(CABT).map(([k,t])=>`<button class="sm" data-cabadd="${k}">+ ${esc(t.n)}</button>`).join('')}</div>
+   <div style="margin-top:12px">${this.linkSec(c)}${hasSrc?'<div class="cabbtn" style="margin:8px 0"><button class="sm" data-cab="import">Verbruikers overnemen uit het project</button></div>':''}</div>
+   <div id="cabcons" style="margin-top:10px">${this.consTbl(c)}</div>
+   <p class="hint">Via de hoofdschakelaar: ${fx(T.P,1)} kW, hoofdschakelaar ca. ${T.In} A.${T.Pf?` Elektrische brandpomp: ${fx(T.Pf,0)} kW, gevoed vóór de hoofdschakelaar zodat die de brandpomp niet kan uitschakelen.`:''}</p>`)
+  +sec('2. Kast en basis opbouwen',`${flds(c,this.F)}<p class="hint">Gangbare maten (b × h): ${CABSZ.map(x=>x.join(' × ')).join(', ')} mm. “Basis opbouwen” zet alles op DIN-rails tussen kabelgoten, kiest zo nodig een grotere kast met ca. 15 % reserve en vult de deur. Daarna kun je alles aanpassen.</p>
+   <div class="cabbtn"><button class="pri" data-cab="build">Basis opbouwen</button></div>`)
+  +`<section class="card"><div class="head" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><h2 style="margin:0">3. Indeling</h2><div class="acts cabtool"><button class="sm" id="cabundo" data-cab="undo" title="Ongedaan maken (Ctrl+Z)">↶ Ongedaan maken</button><button class="sm" id="cabredo" data-cab="redo" title="Opnieuw (Ctrl+Y)">↷ Opnieuw</button><div class="seg" role="tablist"><button class="sm${side==='p'?' pri':''}" data-cab="side-p">Montageplaat</button><button class="sm${side==='d'?' pri':''}" data-cab="side-d">Deur</button></div></div></div>
+   <div class="cabed"><div class="cabpal">${cats.map(ct=>`<details${['Beveiliging','Deur','Montage'].includes(ct)?' open':''}><summary>${esc(ct)}</summary>${Object.entries(CABK).filter(([,k])=>k.c===ct&&(k.m==='door')===(side==='d')).map(([key,k])=>`<button class="sm cabp" draggable="true" data-pk="${key}" title="Klik om toe te voegen of sleep naar de kast"><i style="background:${k.f}"></i>${esc(k.n)}</button>`).join('')}</details>`).join('')}<p class="hint">${side==='p'?'Automaten, relais en klemmen klikken op een DIN-rail en schuiven langs de rail; laders, printen en grote componenten schroef je op een vrije plek van de plaat. Een rail neemt zijn componenten mee.':'Deurcomponenten op een vrije plek van de deur; het tekstplaatje schuift mee.'} Past iets niet, dan springt het terug. Pijltjes verplaatsen (shift: grotere stap), Delete verwijdert.</p></div>
    <div class="cabcv" id="cabcv"></div><div class="cabprop" id="cabprop"></div></div></section><div id="res"></div>`},
- drawEd(){if(!CUR||CUR.c.type!=='cab')return;const c=CUR.c,R=this.compute(c),cv=$('#cabcv');if(cv)cv.innerHTML=this.svg(c,STATE.cab.side,R,true);this.drawProp()},
+ drawEd(){if(!CUR||CUR.c.type!=='cab')return;const c=CUR.c,R=this.compute(c),cv=$('#cabcv');if(cv)cv.innerHTML=this.svg(c,STATE.cab.side,R,true);const u=$('#cabundo'),r=$('#cabredo');if(u)u.disabled=!STATE.cab.undo.length;if(r)r.disabled=!STATE.cab.redo.length;this.drawProp()},
  drawProp(){const c=CUR.c,pr=$('#cabprop');if(!pr)return;const i=(c.data.items||[]).find(x=>x.id===STATE.cab.sel);
-  if(!i){pr.innerHTML='<p class="hint" style="margin:0">Klik een component om de eigenschappen te wijzigen.</p>';return}const K=CABK[i.k]||{n:i.k};
-  pr.innerHTML=`<h3 style="margin:0 0 8px">${esc(K.n)}</h3>${[['t','Codering / tekst','text'],['v','Merk / type','text'],['w','Breedte (mm)','num'],['h','Hoogte (mm)','num'],['x','x (mm)','num'],['y','y (mm)','num']].map(([k,l,t])=>`<div class="fl" style="margin-bottom:6px"><label>${l}</label><input data-cp="${k}" value="${esc(String(i[k]??''))}"${t==='num'?' inputmode="decimal"':''}></div>`).join('')}
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="sm" data-cab="dup">Dupliceren</button><button class="sm" data-cab="flip">${i.s==='d'?'Naar montageplaat':'Naar deur'}</button><button class="sm" data-cab="del">Verwijderen</button></div>`},
- update(el,c){const R=this.compute(c);this.drawEd();
-  $('#res',el).innerHTML=sec('Controle en stuklijst',`<div class="stats">${stat('Kast',`${fx(R.W,0)} × ${fx(R.H,0)}`,'mm',`diepte ${fx(R.D,0)} mm`)}${stat('Bezetting montageplaat',fx(R.fill*100,0),'%','oppervlak componenten / plaat',R.fill>.7?'warn':'')}${stat('Vrije railruimte',fx(R.railFree*100,0),'%',`${fx(R.railL/1000,2)} m rail`,R.railFree<.2?'warn':'')}${stat('Componenten',fx(R.comp.length,0),'',`deur: ${R.Dd.filter(i=>!i.auto).length}`)}</div>
-   <div class="chk" style="margin-top:12px">${[[R.ov.length===0,'Geen overlappende componenten',R.ov.length?R.ov.slice(0,4).map(([a,b])=>`${esc(a.t||CABK[a.k].n)} ↔ ${esc(b.t||CABK[b.k].n)}`).join('; '):'—'],[R.out.length===0,'Alles binnen de montageplaat / deur',R.out.length?R.out.slice(0,4).map(i=>esc(i.t||CABK[i.k].n)).join('; '):'—'],[R.railFree>=.2,'Minimaal 20 % reserve op de rails',`${fx(R.railFree*100,0)} % vrij`],[R.fill<=.7,'Plaat niet te vol voor warmte en bedrading',`${fx(R.fill*100,0)} % bezet`]].map(([ok,l,v])=>{const m=mark(ok);return `<div class="r"><span class="ic ${m[1]}">${m[0]}</span><div>${l}<small>${v}</small></div><span class="v ${m[1]}">${m[2]}</span></div>`}).join('')}</div>
-   <h3 style="margin-top:16px">Stuklijst</h3><div class="scroll"><table class="kt"><thead><tr><th>Component</th><th>Merk / type</th><th>Aantal</th><th>Lengte (mm)</th><th>Codering</th></tr></thead><tbody>${R.bom.map(b=>`<tr><td>${esc(b.n)}</td><td>${esc(b.v)}</td><td>${b.q}</td><td>${b.L?fx(b.L,0):''}</td><td>${esc(b.tags.join(', '))}</td></tr>`).join('')}</tbody></table></div><p class="hint">Warmteafgifte, kortsluitvastheid en bedrading niet getoetst; zie Elektra voor groepen, kabels en meldingen. Maten van componenten zijn gangbare waarden: controleer de datasheets.</p>`)},
- report(c){const R=this.compute(c);return `<div><h4>Uitgangspunten</h4>${inputsKV(c,this.F)}<div class="half"><div class="blk"><h4>Montageplaat</h4>${this.svg(c,'p',R,false)}</div><div class="blk"><h4>Deur</h4>${this.svg(c,'d',R,false)}</div></div><h4>Stuklijst</h4><table class="kt"><thead><tr><th>Component</th><th>Merk / type</th><th>Aantal</th><th>Codering</th></tr></thead><tbody>${R.bom.map(b=>`<tr><td>${esc(b.n)}</td><td>${esc(b.v)}</td><td>${b.q}</td><td>${esc(b.tags.join(', '))}</td></tr>`).join('')}</tbody></table></div>`}};
-const CABTPL={
- diesel:()=>({purpose:'diesel',W:600,H:800,D:210}),
- hv:()=>({purpose:'hv',W:800,H:800,D:210})};
-function cabFree(c,w,h,side){const d=c.data,R=MOD.cab.compute(c),it=(d.items||[]).filter(i=>(i.s==='d'?'d':'p')===side&&!['rail','goot','gootv','lbl'].includes(i.k)),m=side==='d'?20:CABM;
- for(let y=m;y+h<=R.H-m;y+=CABSNAP)for(let x=m;x+w<=R.W-m;x+=CABSNAP)if(!it.some(i=>x<num(i.x)+num(i.w)&&num(i.x)<x+w&&y<num(i.y)+num(i.h)&&num(i.y)<y+h))return [x,y];return [m,m]}
-function cabAdd(k,x,y){if(!CUR||CUR.c.type!=='cab')return;const c=CUR.c,side=STATE.cab.side,i=cabI(k,'',undefined,side);if(k==='rail'||k==='goot'){i.w=MOD.cab.compute(c).W-2*CABM}
- if(x==null){[i.x,i.y]=cabFree(c,i.w,i.h,side)}else{i.x=Math.round((x-i.w/2)/CABSNAP)*CABSNAP;i.y=Math.round((y-i.h/2)/CABSNAP)*CABSNAP}
- (c.data.items=c.data.items||[]).push(i);STATE.cab.sel=i.id;touch();MOD.cab.update(CUR.el,c)}
+  if(!i){pr.innerHTML='<p class="hint" style="margin:0">Klik een component om de eigenschappen te wijzigen.</p>';return}const K=CABK[i.k]||{n:i.k},m=MT(i.k);
+  const fl=m==='rail'?[['t','Codering','text'],['w','Lengte (mm)','num'],['x','x (mm)','num'],['y','y (mm)','num']]:m==='duct'?[['v','Type','text'],['w','Breedte (mm)','num'],['h','Hoogte (mm)','num'],['x','x (mm)','num'],['y','y (mm)','num']]:[['t','Codering / tekst','text'],['v','Merk / type','text'],['w','Breedte (mm)','num'],['h','Hoogte (mm)','num'],['x','x (mm)','num'],['y','y (mm)','num']];
+  pr.innerHTML=`<h3 style="margin:0 0 4px">${esc(K.n)}</h3><p class="hint" style="margin:0 0 8px">${{din:'Op DIN-rail',plate:'Geschroefd op de montageplaat',door:'In de deur',rail:'DIN-rail op de montageplaat',duct:'Kabelgoot'}[m]}</p>${fl.map(([k,l,t])=>`<div class="fl" style="margin-bottom:6px"><label>${l}</label><input data-cp="${k}" value="${esc(String(i[k]??''))}"${t==='num'?' inputmode="decimal"':''}></div>`).join('')}
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="sm" data-cab="dup">Dupliceren</button><button class="sm" data-cab="del">Verwijderen</button></div>`},
+ update(el,c){const R=this.compute(c);this.drawEd();const nm=i=>esc(i.t||(CABK[i.k]||{n:i.k}).n);
+  $('#res',el).innerHTML=sec('Controle en stuklijst',`<div class="stats">${stat('Kast',`${fx(R.W,0)} × ${fx(R.H,0)}`,'mm',`diepte ${fx(R.D,0)} mm`)}${stat('Hoofdschakelaar',fx(R.T.In,0),'A',`${fx(R.T.P,1)} kW aangesloten`)}${stat('Vrije railruimte',fx(R.railFree*100,0),'%',`${fx(R.railL/1000,2)} m rail`,R.railFree<.2?'warn':'')}${stat('Bezetting montageplaat',fx(R.fill*100,0),'%','oppervlak componenten / plaat',R.fill>.7?'warn':'')}</div>
+   <div class="chk" style="margin-top:12px">${[[R.ov.length===0,'Geen overlappende componenten',R.ov.length?R.ov.slice(0,4).map(([a,b])=>`${nm(a)} ↔ ${nm(b)}`).join('; '):'—'],[R.flo.length===0,'Alle railcomponenten zitten op een DIN-rail',R.flo.length?R.flo.slice(0,5).map(nm).join('; '):'—'],[R.out.length===0,'Alles binnen de montageplaat en deur',R.out.length?R.out.slice(0,4).map(nm).join('; '):'—'],[R.wrong.length===0,'Deurcomponenten in de deur, overige op de plaat',R.wrong.length?R.wrong.slice(0,4).map(nm).join('; '):'—'],[R.railFree>=.2,'Minimaal 20 % reserve op de rails',`${fx(R.railFree*100,0)} % vrij`],[R.fill<=.7,'Plaat niet te vol voor warmte en bedrading',`${fx(R.fill*100,0)} % bezet`]].map(([ok,l,v])=>{const m=mark(ok);return `<div class="r"><span class="ic ${m[1]}">${m[0]}</span><span>${l}</span><b>${v}</b></div>`}).join('')}</div>
+   <h3 style="margin-top:16px">Stuklijst</h3><div class="scroll"><table class="kt"><thead><tr><th>Component</th><th>Merk / type</th><th>Aantal</th><th>Lengte (mm)</th><th>Codering</th></tr></thead><tbody>${R.bom.map(b=>`<tr><td>${esc(b.n)}</td><td>${esc(b.v)}</td><td>${b.q}</td><td>${b.L?fx(b.L,0):''}</td><td>${esc(b.tags.join(', '))}</td></tr>`).join('')}</tbody></table></div><p class="hint">Beveiligingen zijn indicatief gekozen op de nominale stroom + 15 %. Selectiviteit, kortsluitvastheid, warmteafgifte en bedrading zijn niet getoetst; zie Elektra voor groepen, kabels en meldingen. Maten van componenten zijn gangbare waarden: controleer de datasheets.</p>`)},
+ report(c){const R=this.compute(c),L=c.data.cons||[];return `<div><h4>Verbruikers</h4><table class="kt"><thead><tr><th>Verbruiker</th><th>Type</th><th>Aantal</th><th>kW</th><th>Aansturing</th></tr></thead><tbody>${L.map(r=>`<tr><td>${esc(r.n||'')}</td><td>${esc(r.lib||'')}</td><td>${esc(String(r.q??1))}</td><td>${fx(num(r.P),2)}</td><td>${esc(CTL[r.ctl]||'')}</td></tr>`).join('')}</tbody></table><h4>Uitgangspunten</h4>${inputsKV(c,this.F)}<div class="half"><div class="blk"><h4>Montageplaat</h4>${this.svg(c,'p',R,false)}</div><div class="blk"><h4>Deur</h4>${this.svg(c,'d',R,false)}</div></div><h4>Stuklijst</h4><table class="kt"><thead><tr><th>Component</th><th>Merk / type</th><th>Aantal</th><th>Codering</th></tr></thead><tbody>${R.bom.map(b=>`<tr><td>${esc(b.n)}</td><td>${esc(b.v)}</td><td>${b.q}</td><td>${esc(b.tags.join(', '))}</td></tr>`).join('')}</tbody></table></div>`}};
+/* ongedaan maken */
+const cabSnapS=()=>{const d=CUR.c.data;return JSON.stringify({items:d.items||[],cons:d.cons||[],W:d.W,H:d.H,D:d.D})};
+function cabPush(pre){const S=STATE.cab;if(!S||pre==null||pre===cabSnapS())return;S.undo.push(pre);if(S.undo.length>100)S.undo.shift();S.redo=[]}
+function cabRe(){const y=scrollY;renderCalcBody();scrollTo(0,y)}
+function cabUndo(redo){const S=STATE.cab;if(!S)return;const from=redo?S.redo:S.undo,to=redo?S.undo:S.redo;if(!from.length){toast(redo?'Niets om opnieuw te doen.':'Niets om ongedaan te maken.');return}to.push(cabSnapS());Object.assign(CUR.c.data,JSON.parse(from.pop()));S.sel=null;touch();cabRe()}
+function cabSet(i,pos,att){const dx=pos[0]-num(i.x),dy=pos[1]-num(i.y);i.x=pos[0];i.y=pos[1];(att||[]).forEach(a=>{a.o.x=pos[0]+a.dx;a.o.y=pos[1]+a.dy})}
+function cabAdd(k,x,y){if(!CUR||CUR.c.type!=='cab')return;const c=CUR.c,K=CABK[k],side=STATE.cab.side;if((K.m==='door')!==(side==='d'))return;const pre=cabSnapS(),i=cabI(k),W=val(c,'W')||600,H=val(c,'H')||800;
+ if(k==='rail'||k==='goot'){i.x=CABM;i.w=W-2*CABM}if(k==='gootv'){i.y=CABM;i.h=H-2*CABM}
+ let pos=x!=null?cabFit(c,i,x-i.w/2,y-i.h/2,[],'near'):null;if(!pos)pos=cabFit(c,i,0,0,[],'any');
+ if(!pos){toast(MT(k)==='din'?'Geen ruimte meer op de rails: maak ruimte, voeg een rail toe of vergroot de kast.':'Geen vrije plek voor dit component: maak ruimte of vergroot de kast.');return}
+ cabSet(i,pos);if(i.s==='d'&&!['hmi','lbl','fan','hsh'].includes(k)){}
+ (c.data.items=c.data.items||[]).push(i);STATE.cab.sel=i.id;cabPush(pre);touch();MOD.cab.update(CUR.el,c)}
 function cabPt(e){const sv=$('#cabsvg');if(!sv)return [0,0];const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());return [q.x,q.y]}
+function cabCons(t){if(!CUR||CUR.c.type!=='cab')return;const pre=cabSnapS(),d=CUR.c.data;(d.cons=d.cons||[]).push(cabNew(t));cabPush(pre);touch();cabRe();toast(`${CABT[t].n} toegevoegd. Klik daarna op “Basis opbouwen”.`)}
+function cabImport(c){const p=CUR.p,d=c.data,lk=d.lk||{},get=id=>p&&id?p.calcs.find(x=>x.id===id):null,el=get(lk.elec),rm=get(lk.room);let L=[],R=null;
+ if(rm){try{R=MOD.room.compute(rm)}catch(e){}}
+ if(el)L=(el.data.loads||[]).map((l,k)=>({n:l.n,P:val(el,`loads.${k}.P`)||0,ph:String(l.ph)==='1'?1:3,fire:l.pm==='ja'}));else if(R)L=R.loads.map(([n,P,ph])=>({n,P,ph}));
+ const map=(n,f)=>f||/brandpomp/i.test(n)?'fpe':/jockey/i.test(n)?'jockey':/controller|regeling|acculader|lader/i.test(n)?'diesel':/rooster/i.test(n)?'louvre':/brandmeld|\bbmc\b/i.test(n)?'bmc':/controller|regeling|acculader|lader/i.test(n)?'diesel':/tracing/i.test(n)?'trace':/tank/i.test(n)&&/verwarm/i.test(n)?'tank':/verwarm/i.test(n)?'heat':/verlicht/i.test(n)?'light':/wandcontact|wcd/i.test(n)?'wcd':/alarm|stuurspanning|doormeld/i.test(n)?'ap':/ventilat/i.test(n)?'fan':/motor|pomp/i.test(n)?'motor':'eigen';
+ const rows=L.map(l=>{const t=map(l.n,l.fire),r=cabNew(t),m=String(l.n).match(/(\d+)\s*[×x]\s*/)||String(l.n).match(/tracing\s+(\d+)/i);let q=m?Math.max(1,+m[1]):1;if(t==='louvre'&&R)q=Math.max(1,Math.round((num(l.P)||0)/.1));
+  Object.assign(r,{n:String(l.n).replace(/\s*\d+\s*[×x]\s*[\d,.]+\s*kW/,'').trim()||r.n,q,P:Math.round((num(l.P)||0)/q*1000)/1000,ph:l.ph===1?1:3,src:'proj'});if(t==='louvre'){r.P=CABT.louvre.P;r.ph=1}
+  if(t==='jockey'&&rm&&rm.data.jp){r.lib=rm.data.jp;const v=cabLibP('jpump',r.lib);if(Number.isFinite(v))r.P=v}return r});
+ if(R&&R.nE&&!rows.some(r=>r.t==='fpe'))for(let j=0;j<R.nE;j++){const r=cabNew('fpe');Object.assign(r,{n:`Elektrische brandpomp ${j+1}`,P:R.motor,src:'proj',lib:rm.data.engE||''});rows.push(r)}
+ if(!rows.length){toast('Geen verbruikers gevonden in de gekoppelde berekening.');return}
+ const pre=cabSnapS();d.cons=(d.cons||[]).filter(r=>r.src!=='proj').concat(rows);cabPush(pre);touch();cabRe();toast(`${rows.length} verbruikers overgenomen uit ${el?'Elektra':'Pompkamer'}.`)}
 let CABDRAG=null;
-document.addEventListener('pointerdown',e=>{const g=e.target.closest('#cabsvg [data-ci]');if(!g||!CUR||CUR.c.type!=='cab')return;const i=CUR.c.data.items.find(x=>x.id===g.dataset.ci);if(!i)return;e.preventDefault();
- const [x,y]=cabPt(e);CABDRAG={i,dx:x-num(i.x),dy:y-num(i.y),moved:false};if(STATE.cab.sel!==i.id){STATE.cab.sel=i.id;MOD.cab.drawEd()}$('#cabsvg').focus({preventScroll:true})});
-document.addEventListener('pointermove',e=>{if(!CABDRAG)return;const [x,y]=cabPt(e),i=CABDRAG.i;const nx=Math.round((x-CABDRAG.dx)/CABSNAP)*CABSNAP,ny=Math.round((y-CABDRAG.dy)/CABSNAP)*CABSNAP;if(nx!==num(i.x)||ny!==num(i.y)){i.x=nx;i.y=ny;CABDRAG.moved=true;const g=$(`#cabsvg [data-ci="${i.id}"]`);if(g)g.setAttribute('transform',`translate(${nx},${ny})`)}});
-document.addEventListener('pointerup',()=>{if(!CABDRAG)return;const m=CABDRAG.moved;CABDRAG=null;if(m){touch();MOD.cab.update(CUR.el,CUR.c)}});
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('#cabsvg [data-ci]');if(!g||!CUR||CUR.c.type!=='cab')return;const c=CUR.c,i=c.data.items.find(x=>x.id===g.dataset.ci);if(!i)return;e.preventDefault();
+ const [x,y]=cabPt(e);CABDRAG={i,pre:cabSnapS(),ox:num(i.x),oy:num(i.y),dx:x-num(i.x),dy:y-num(i.y),att:cabAtt(c,i),moved:false};if(STATE.cab.sel!==i.id){STATE.cab.sel=i.id;MOD.cab.drawEd()}$('#cabsvg').focus({preventScroll:true})});
+document.addEventListener('pointermove',e=>{if(!CABDRAG)return;const [x,y]=cabPt(e),D=CABDRAG,i=D.i,tx=x-D.dx,ty=y-D.dy;if(!D.moved&&Math.hypot(tx-D.ox,ty-D.oy)<3)return;D.moved=true;
+ const fa=D.att.filter(a=>!a.free),pos=cabFit(CUR.c,i,tx,ty,fa,'near');if(pos){cabSet(i,pos,D.att);STATE.cab.bad=null}else{cabSet(i,[Math.round(tx),Math.round(ty)],D.att);STATE.cab.bad=i.id}
+ const cv=$('#cabcv');if(cv)cv.innerHTML=MOD.cab.svg(CUR.c,STATE.cab.side,MOD.cab.compute(CUR.c),true)});
+document.addEventListener('pointerup',()=>{if(!CABDRAG)return;const D=CABDRAG;CABDRAG=null;if(!D.moved)return;if(STATE.cab.bad){STATE.cab.bad=null;cabSet(D.i,[D.ox,D.oy],D.att);toast(MT(D.i.k)==='din'?'Een railcomponent moet op een DIN-rail met vrije ruimte staan.':'Hier past het niet: het raakt een ander component, een goot of de rand.')}else cabPush(D.pre);touch();MOD.cab.update(CUR.el,CUR.c)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#cabsvg')||e.target.closest('[data-ci]')||!STATE.cab)return;if(STATE.cab.sel){STATE.cab.sel=null;MOD.cab.drawEd()}});
 document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('[data-pk]');if(b){e.dataTransfer.setData('text/plain','cab:'+b.dataset.pk);e.dataTransfer.effectAllowed='copy'}});
 document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#cabcv'))e.preventDefault()});
 document.addEventListener('drop',e=>{if(!(e.target.closest&&e.target.closest('#cabcv')))return;const t=e.dataTransfer.getData('text/plain');if(!t.startsWith('cab:'))return;e.preventDefault();const [x,y]=cabPt(e);cabAdd(t.slice(4),x,y)});
-document.addEventListener('keydown',e=>{if(!STATE.cab||!STATE.cab.sel||!CUR||CUR.c.type!=='cab'||document.activeElement!==$('#cabsvg'))return;const i=CUR.c.data.items.find(x=>x.id===STATE.cab.sel);if(!i)return;
+document.addEventListener('keydown',e=>{if(!STATE.cab||!CUR||CUR.c.type!=='cab')return;const tg=e.target,typing=tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
+ if((e.ctrlKey||e.metaKey)&&!typing&&(e.key==='z'||e.key==='Z'||e.key==='y')){e.preventDefault();cabUndo(e.key==='y'||e.shiftKey);return}
+ if(!STATE.cab.sel||document.activeElement!==$('#cabsvg'))return;const c=CUR.c,i=c.data.items.find(x=>x.id===STATE.cab.sel);if(!i)return;
  const st=e.shiftKey?25:CABSNAP,mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
- if(mv){e.preventDefault();i.x=num(i.x)+mv[0];i.y=num(i.y)+mv[1];touch();MOD.cab.update(CUR.el,CUR.c);$('#cabsvg').focus({preventScroll:true});return}
- if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();CUR.c.data.items=CUR.c.data.items.filter(x=>x!==i);STATE.cab.sel=null;touch();MOD.cab.update(CUR.el,CUR.c)}});
-document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.cp||!CUR||CUR.c.type!=='cab')return;const i=CUR.c.data.items.find(x=>x.id===STATE.cab.sel);if(!i)return;const k=t.dataset.cp;i[k]=['t','v'].includes(k)?t.value:(Number.isFinite(num(t.value))?num(t.value):i[k]);touch();const cv=$('#cabcv');if(cv)cv.innerHTML=MOD.cab.svg(CUR.c,STATE.cab.side,MOD.cab.compute(CUR.c),true)});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cp&&CUR&&CUR.c.type==='cab')MOD.cab.update(CUR.el,CUR.c)});
+ if(mv){e.preventDefault();const pre=cabSnapS(),att=cabAtt(c,i);let tx=num(i.x)+mv[0],ty=num(i.y)+mv[1];
+  if(MT(i.k)==='din'&&mv[1]){const cy=num(i.y)+num(i.h)/2,rs=c.data.items.filter(o=>o.k==='rail'&&o.s!=='d').map(r=>num(r.y)+num(r.h)/2).filter(v=>mv[1]<0?v<cy-3:v>cy+3).sort((a,b)=>mv[1]<0?b-a:a-b);if(!rs.length)return;ty=rs[0]-num(i.h)/2}
+  const pos=cabFit(c,i,tx,ty,att.filter(a=>!a.free),'near');if(pos&&(pos[0]!==num(i.x)||pos[1]!==num(i.y))){cabSet(i,pos,att);cabPush(pre);touch();MOD.cab.update(CUR.el,c)}$('#cabsvg').focus({preventScroll:true});return}
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();cabAct('del')}});
+document.addEventListener('focusin',e=>{const t=e.target;if(!CUR||CUR.c.type!=='cab'||!STATE.cab||!t.dataset)return;if(t.dataset.cc||t.dataset.cp)STATE.cab.pre=cabSnapS()});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!CUR||CUR.c.type!=='cab')return;
+ if(t.dataset.cc&&t.tagName==='INPUT'){const [k,key]=t.dataset.cc.split('.'),r=(CUR.c.data.cons||[])[+k];if(!r)return;r[key]=key==='n'?t.value:t.value;touch();return}
+ if(t.dataset.cp&&['t','v'].includes(t.dataset.cp)){const i=CUR.c.data.items.find(x=>x.id===STATE.cab.sel);if(!i)return;i[t.dataset.cp]=t.value;(CUR.c.data.items||[]).filter(o=>o.pid===i.id&&o.auto&&t.dataset.cp==='t').forEach(o=>o.t=t.value);touch();const cv=$('#cabcv');if(cv)cv.innerHTML=MOD.cab.svg(CUR.c,STATE.cab.side,MOD.cab.compute(CUR.c),true)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!CUR||CUR.c.type!=='cab'||!STATE.cab)return;const c=CUR.c,pre=STATE.cab.pre||cabSnapS();STATE.cab.pre=null;
+ if(t.dataset.cc){const [k,key]=t.dataset.cc.split('.'),r=(c.data.cons||[])[+k];if(!r)return;let v=t.value;if(['q','P','ph'].includes(key)){v=num(v);if(!Number.isFinite(v)){cabRe();return}}r[key]=v;
+  if(key==='t'){const T=CABT[v];Object.assign(r,{n:T.n,lib:'',P:T.P,ph:T.ph,ctl:T.ctl,door:T.door,sig:T.sig})}
+  if(key==='lib'&&v){const T=CABT[r.t],P=cabLibP(T.lib,v);if(Number.isFinite(P))r.P=P;r.n=`${T.n} ${v}`}
+  cabPush(pre);touch();if(['t','lib','ctl','q','P','ph'].includes(key))cabRe();return}
+ if(t.dataset.cp){const i=c.data.items.find(x=>x.id===STATE.cab.sel);if(!i)return;const k=t.dataset.cp;if(['t','v'].includes(k)){cabPush(pre);MOD.cab.update(CUR.el,c);return}
+  const v=num(t.value);if(!Number.isFinite(v)||v<=0&&['w','h'].includes(k)){MOD.cab.drawProp();return}const att=cabAtt(c,i),old={x:i.x,y:i.y,w:i.w,h:i.h};i[k]=v;
+  const pos=cabFit(c,i,num(i.x),num(i.y),att.filter(a=>!a.free),'near');if(!pos||(['x','y'].includes(k)&&Math.abs(pos[0]-num(i.x))+Math.abs(pos[1]-num(i.y))>.5&&MT(i.k)!=='din')){Object.assign(i,old);toast('Dat past niet: het raakt een ander component, een goot of de rand.')}else{const ox=num(old.x),oy=num(old.y);att.forEach(a=>{a.dx=num(a.o.x)-ox;a.dy=num(a.o.y)-oy});cabSet(i,pos,att);cabPush(pre)}
+  touch();MOD.cab.update(CUR.el,c)}});
 function cabAct(a){const c=CUR.c,d=c.data;
- if(a==='build'){if((d.items||[]).length&&!confirm('De huidige indeling wordt vervangen door een nieuwe basis. Doorgaan?'))return;MOD.cab.autobuild(c);STATE.cab.sel=null;touch();renderCalcBody();toast(`Basis opgebouwd in kast ${d.W} × ${d.H} mm.`);return}
- if(a.startsWith('tpl-')){if((d.items||[]).length&&!confirm('De huidige indeling wordt vervangen door het sjabloon. Doorgaan?'))return;Object.assign(d,CABTPL[a.slice(4)]());d._links=d._links||{};MOD.cab.autobuild(c);STATE.cab.sel=null;touch();renderCalcBody();return}
- if(a==='side-p'||a==='side-d'){STATE.cab.side=a.slice(5);STATE.cab.sel=null;const y=scrollY;renderCalcBody();scrollTo(0,y);return}
- const i=(d.items||[]).find(x=>x.id===STATE.cab.sel);if(!i)return;
- if(a==='del'){d.items=d.items.filter(x=>x!==i);STATE.cab.sel=null}
- if(a==='dup'){const n={...i,id:uid()};[n.x,n.y]=cabFree(c,num(i.w),num(i.h),i.s==='d'?'d':'p');d.items.push(n);STATE.cab.sel=n.id}
- if(a==='flip'){i.s=i.s==='d'?'p':'d';[i.x,i.y]=cabFree(c,num(i.w),num(i.h),i.s);STATE.cab.side=i.s;const y=scrollY;touch();renderCalcBody();scrollTo(0,y);return}
- touch();MOD.cab.update(CUR.el,c)}
+ if(a==='undo'||a==='redo'){cabUndo(a==='redo');return}
+ if(a==='import'){cabImport(c);return}
+ if(a.startsWith('cdel-')){const pre=cabSnapS();d.cons.splice(+a.slice(5),1);cabPush(pre);touch();cabRe();return}
+ if(a==='build'){const pre=cabSnapS();MOD.cab.autobuild(c);STATE.cab.sel=null;cabPush(pre);touch();renderCalcBody();toast(`Basis opgebouwd in kast ${d.W} × ${d.H} mm. Ongedaan maken kan met ↶.`);return}
+ if(a==='side-p'||a==='side-d'){STATE.cab.side=a.slice(5);STATE.cab.sel=null;cabRe();return}
+ const i=(d.items||[]).find(x=>x.id===STATE.cab.sel);if(!i)return;const pre=cabSnapS();
+ if(a==='del'){const rm=new Set([i.id]);d.items=d.items.filter(x=>!rm.has(x.id)&&!(x.pid===i.id&&x.auto));STATE.cab.sel=null}
+ if(a==='dup'){const n={...i,id:uid()};delete n.pid;delete n.auto;const pos=cabFit(c,n,num(i.x)+num(i.w),num(i.y),[],'near')||cabFit(c,n,0,0,[],'any');if(!pos){toast('Geen vrije plek voor een kopie.');return}cabSet(n,pos);d.items.push(n);STATE.cab.sel=n.id}
+ cabPush(pre);touch();MOD.cab.update(CUR.el,c)}
 
 const TYPES=['room','set','pump','drive','skid','pipe','frame','elec','cab','comp'];
 
@@ -2246,6 +2348,8 @@ Object.assign(INFO,{
 'room.Tin':I('Laagste temperatuur die in de pompkamer moet blijven.','Prefab praktijk 10 °C. NFPA 20: ≥ 4 °C, en ≥ 21 °C bij diesel zonder blokverwarming.','Norm en motorfabrikant.'),
 'room.Tout':I('Laagste temperatuur buiten of in de aangrenzende ruimte.','Nederland ca. −10 tot −15 °C buiten; bij inpandige ruimte de temperatuur van de ruimte ernaast.','NEN-EN 12831 (ontwerpbuitentemperatuur) of opgave installateur.'),
 'room.heatU':I('Vermogen per verwarmingstoestel.','Meer kleinere toestellen geven betere spreiding en redundantie.','Datasheet verwarming.'),
+'room.jp':I('De jockeypomp (drukhoudpomp) uit de bibliotheek.','Kies een pomp om het motorvermogen over te nemen; de toets vergelijkt debiet en druk met wat nodig is. Ontbreekt jouw pomp: voeg hem toe onder Kennis → Bibliotheek → Jockeypompen.','Pompselectie of datasheet van de fabrikant (bv. Grundfos Product Center).'),
+'cab.U':I('Netspanning van de voeding van de kast.','400 V (3N~ 400/230 V 50 Hz) is gebruikelijk in Nederland.','Aansluitgegevens netbeheerder of hoofdverdeler.'),'cab.Uc':I('Spanning van spoelen, relais en deurlampen.','24 V DC is veilig en gangbaar; 230 V AC scheelt een voeding.','Bestek of installatievoorschrift.'),'cab.spd':I('Overspanningsbeveiliging type 2 in de voeding.','Aanbevolen bij een voeding van buiten of lange kabels.','NEN 1010 risicobeoordeling.'),'cab.heat':I('Kastverwarming met thermostaat tegen condens en vorst.','Ja bij een onverwarmde ruimte of buitenopstelling.','Omgevingscondities in het bestek.'),'cab.meter':I('Energiemeter in de voeding.','Alleen als verbruik gemeten moet worden.','Wens opdrachtgever.'),'cab.hmi':I('Display op de deur voor meldingen en waarden.','Optioneel; een dieselsturing heeft vaak een eigen display.','Bestek.'),'cab.nsig':I('Extra potentiaalvrije contacten naar het alarmpaneel, bovenop de meldingen per verbruiker.','Bv. netspanning weg of verzamelstoring.','Meldingenlijst in Elektra of Pompkamer, of het brandmeldplan.'),'cab.W':I('Breedte van de kast.','Basis opbouwen kiest zo nodig een grotere standaardmaat.','Catalogus kastenleverancier (bv. Rittal AX).'),'cab.H':I('Hoogte van de kast.','—','Catalogus kastenleverancier.'),'cab.D':I('Diepte van de kast.','Minimaal de diepte van het diepste component + ca. 50 mm.','Datasheets van de componenten.'),
 'room.Pj':I('Vermogen van de jockeypomp.','—','Datasheet jockeypomp.'),'room.Plight':I('Verlichting en wandcontactdozen.','—','Lichtplan of installatieontwerp.'),
 'room.ntrace':I('Aantal leidingen met elektrische tracing.','Elke leiding die kan bevriezen, met eigen thermostaat en melding.','Leidingschema; buitenleidingen en leidingen bij de gevel.'),'room.Ptrace':I('Vermogen tracing per leiding.','Praktijk ca. 1 kW per leiding (zelfregelend 10–30 W/m).','Tracingberekening van de leverancier.'),
 'room.Ptank':I('Totaal vermogen van de verwarming van de voorraadtanks.','—','Opgave tankleverancier.')});
@@ -2299,6 +2403,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-g
  if(ds.del&&CUR){const m=ds.del.match(/^(.+)\.(\d+)$/);const arr=getP(CUR.c.data,m[1]);arr.splice(+m[2],1);if(CUR.c.data._links)Object.keys(CUR.c.data._links).filter(k=>k.startsWith(m[1]+'.')).forEach(k=>delete CUR.c.data._links[k]);touch();renderCalcBody();return}
  if(ds.exall){const [cid,v]=ds.exall.split(':'),f=findCalc(cid);if(f){f.c.ex={};(ELI[f.c.type]||[]).forEach(([k])=>f.c.ex[k]=v==='1');save();const y=scrollY;route();scrollTo(0,y)}return}
  if(ds.pk&&CUR){cabAdd(ds.pk);return}
+ if(ds.cabadd&&CUR&&CUR.c.type==='cab'){cabCons(ds.cabadd);return}
  if(ds.cab&&CUR&&CUR.c.type==='cab'){cabAct(ds.cab);return}
  if(ds.roomgen&&CUR){const R=MOD.room.compute(CUR.c);CUR.c.data[ds.roomgen]=clone(ds.roomgen==='bom'?MOD.room.genBom(R):MOD.room.genSig(R));touch();const y=scrollY;renderCalcBody();scrollTo(0,y);return}
  if(ds.roomauto&&CUR){delete CUR.c.data[ds.roomauto];touch();const y=scrollY;renderCalcBody();scrollTo(0,y);return}
