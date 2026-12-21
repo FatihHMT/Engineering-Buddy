@@ -103,6 +103,7 @@ table.rows input[data-f$=".n"],table.rows input[data-f$=".on"]{text-align:left;m
 .kopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:16px}.kopts .card{margin:0}
 .kopt h3{display:flex;align-items:baseline;gap:8px}.kopt .cno{flex:none;min-width:22px;margin:0;color:var(--s1)}.kopt h4{font-size:13px;color:var(--mut);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em}
 .gids{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}.gtoc{position:sticky;top:var(--toph,120px)}.gtoc details{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gtoc summary{font-weight:800;cursor:pointer}.gtoc ol{margin:8px 0 0;padding-left:20px;font-size:14px}.gtoc li{padding:3px 0}.gtoc a{color:var(--ink)}.gids section.card{scroll-margin-top:130px}.gids svg{width:100%;height:auto;display:block;margin:10px 0}@media(max-width:900px){.gids{grid-template-columns:minmax(0,1fr)}.gtoc{position:static}}
+.scope{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px}.scope label{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0;cursor:pointer}.scope input{width:18px;height:18px;flex:none}
 .kl{list-style:none;margin:0;padding:0;font-size:14px}.kl li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:3px 0}.kl li span{font-weight:800}
 table.kt th,table.kt td{text-align:left;vertical-align:top}table.kt td:first-child{font-weight:600}
 </style>
@@ -207,6 +208,7 @@ const PMAT0=[['Staal zwart (nieuw)',.045,120],['Staal gegalvaniseerd',.15,120],[
 const FIT0=[['Bocht 90° (lang, gelast)',.3],['Bocht 90° (kort / standaard)',.75],['Bocht 45°',.2],['T-stuk doorgang',.4],['T-stuk aftakking',1],['Schuifafsluiter OS&Y, open',.15],['Vlinderklep, open',.5],['Terugslagklep (swing)',1.5],['Terugslagklep (dual plate)',2],['Kogelkraan, volle doorlaat',.05],['Verloopstuk',.15],['Instroom (scherp)',.5],['Uitstroom',1],['Y-filter / zuigkorf',2.5],['Flexibele koppeling / compensator',.1]].map(a=>({name:a[0],K:a[1],note:'indicatief',builtin:1}));
 const BOLT0=[['M10',10,58],['M12',12,84.3],['M16',16,157],['M20',20,245],['M24',24,353],['M27',27,459],['M30',30,561],['M36',36,817]].map(a=>({name:a[0],d:a[1],As:a[2],note:'spanningsdoorsnede',builtin:1}));
 const GRADES={'4.6':[400,.6],'5.6':[500,.6],'8.8':[800,.6],'10.9':[1000,.5],'A2-70':[700,.5],'A4-80':[800,.5]};
+const FPUMP0=[{name:'SNK 80-250 UL',merk:'Standart',type:'end-suction, horizontaal',n:2950,Q:114,H:10,Hc:11,Pmax:65,dns:100,dnp:80,m:'',lx:'',ly:'',bron:'Testrapport en typeplaatje uitgevoerde pompset (3000 rpm, 114 m³/h, 10 bar, 65 kW max.)',stat:'prestatie gemeten; flensmaten uit typeaanduiding, controleer maatschets',builtin:1}];
 const LIBDEF={
  mat:{t:'Materialen',b:()=>clone(MAT0),c:[['name','Naam','',{t:'text'}],['cat','Categorie','',{t:'text'}],['E','E','GPa'],['G','G','GPa'],['nu','ν',''],['rho','ρ','kg/m³'],['fy','fy','MPa'],['fu','fu','MPa'],['alpha','α','10⁻⁶/K'],['note','Opmerking','',{t:'text'}]]},
  prof:{t:'Profielen',b:profiles0,c:[['name','Naam','',{t:'text'}],['type','Type','',{t:'text'}],['h','h','mm'],['b','b','mm'],['A','A','cm²'],['kg','Massa','kg/m'],['Iy','Iy (sterk)','cm⁴'],['Wy','Wy','cm³'],['Iz','Iz (zwak)','cm⁴'],['Wz','Wz','cm³'],['It','It','cm⁴']]},
@@ -217,6 +219,7 @@ const LIBDEF={
  corr:{t:'Corrosie',b:()=>clone(CORR0),c:[['name','Materiaal','',{t:'text'}],['cat','Groep','',{t:'text'}],['ai','Anodische index','V'],['zw','Zoet water','A–D',{t:'text'}],['zee','Zeewater','A–D',{t:'text'}],['gly','Glycol','A–D',{t:'text'}],['die','Diesel','A–D',{t:'text'}],['oli','Olie','A–D',{t:'text'}],['cmax','Omgeving onbeschermd t/m','C1–CX',{t:'text'}],['note','Opmerking','',{t:'text'}]]},
  pmat:{t:'Leidingmateriaal',b:()=>clone(PMAT0),c:[['name','Naam','',{t:'text'}],['eps','Ruwheid ε','mm'],['C','Hazen-Williams C',''],['note','Opmerking','',{t:'text'}]]},
  fit:{t:'Appendages (K)',b:()=>clone(FIT0),c:[['name','Naam','',{t:'text'}],['K','Weerstand K',''],['note','Opmerking','',{t:'text'}]]},
+ fpump:{t:'Brandpompen',b:()=>clone(FPUMP0),c:[['name','Type','',{t:'text'}],['merk','Merk','',{t:'text'}],['type','Soort','',{t:'text'}],['n','Toerental','rpm'],['Q','Nominaal debiet','m³/h'],['H','Nominale druk','bar'],['Hc','Afsluitdruk','bar'],['Pmax','Max. asvermogen','kW'],['dns','Zuigflens','DN'],['dnp','Persflens','DN'],['m','Massa','kg'],['lx','Lengte set','m'],['ly','Breedte set','m'],['bron','Bron','',{t:'text'}],['stat','Status gegevens','',{t:'text'}]]},
  bolt:{t:'Bouten',b:()=>clone(BOLT0),c:[['name','Maat','',{t:'text'}],['d','d','mm'],['As','As','mm²'],['note','Opmerking','',{t:'text'}]]}};
 const findL=(k,n)=>(DB.lib[k]||[]).find(x=>x.name===n);
 const opts=k=>()=>(DB.lib[k]||[]).map(x=>[x.name,x.name]);
@@ -229,6 +232,7 @@ function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}
  if(!DB||!DB.lib){DB=freshDB();DB.settings.sampleGone=1}
  if(!DB.settings.sampleGone){DB.projects=DB.projects.filter(p=>!(p.nr==='VB-001'&&p.name==='Voorbeeld – pompkamer in container'&&(p.calcs||[]).every(c=>c.updated===c.created)));DB.settings.sampleGone=1}
  Object.keys(LIBDEF).forEach(k=>{if(!Array.isArray(DB.lib[k]))DB.lib[k]=LIBDEF[k].b()});
+ if(!DB.settings.libAdd1){DB.settings.libAdd1=1;const e=DB.lib.eng;if(Array.isArray(e)&&!e.some(x=>x.name==='Clarke JU4H-NL34')){const x=LIBDEF.eng.b().find(y=>y.name==='Clarke JU4H-NL34');if(x)e.push(x)}}
  if(!DB.companies.length)DB.companies.push(newCompany());DB.scratch=(DB.scratch||[]).filter(c=>Date.now()-(c.updated||0)<TTL)}
 let st;function saveSoon(){clearTimeout(st);st=setTimeout(save,350)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));$('#saved').textContent='Opgeslagen '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});if(typeof syncSoon==='function')syncSoon()}catch(e){$('#saved').textContent='Niet opgeslagen';toast('Opslaan in de browser lukt niet (vol of geblokkeerd). Maak een back-up via Projecten.')}}
@@ -277,6 +281,7 @@ const statusC=u=>!Number.isFinite(u)?'var(--mut)':u>1?'var(--bad)':u>.7?'var(--w
 
 /* ---------- grondslagen (normen, richtwaarden, aannames) ---------- */
 const REF={
+ room_flange:{c:'Montage-instructie pompset',t:'leidingen minimaal de diameter van de aansluitingen op de set, spanningsvrij aangesloten',k:'Normeis'},
  room_diesel:{c:'NFPA 20 hfst. 11 / NEN-EN 12845 §10.9',t:'dieselvermogen na derating (hoogte, temperatuur) ≥ max. opgenomen vermogen van de pomp',k:'Normeis'},
  room_gap:{c:'Aanname ontwerp',t:'ca. 0,9 m vrije ruimte rondom elke pompset voor onderhoud en bediening',k:'Aanname'},
  room_test_nfpa:{c:'NFPA 13/20 – hydrostatische beproeving',t:'2 uur op ≥ 13,8 bar (200 psi) of max. werkdruk + 3,4 bar (50 psi), zonder drukverlies',k:'Normeis'},
@@ -472,7 +477,7 @@ MOD.skid={tag:'Zwaartepunt, ankers, fundatieblok',name:'Skid & ankers',short:'Sk
   const Ted=Math.max(0,...bolts.map(b=>-b.uMin)),Ved=uc.H/nb,Cmax=Math.max(...bolts.map(b=>b.uMax)),uT=Ted/FtRd,uV=Ved/FvRd,uTV=uV+Ted/(1.4*FtRd);
   const Lb=val(c,'Lb'),Bb=val(c,'Bb'),Hb=val(c,'Hb'),soil=val(c,'soil'),mb=Lb*Bb*Hb*2400,Nk=(M*G+ext.reduce((s,e)=>s+e.Fz,0)+mb*G),ex=Math.abs(xc-L/2),ey=Math.abs(yc),pAvg=Nk/(Lb*Bb)/1000,pMax=pAvg*(1+6*ex/Lb+6*ey/Bb);
   return {L,B,ay,bolts,nb,xb,yb,items,ext,M,xc,yc,zc,T,ah,gG,gQ,ch,uc,FtRd,FvRd,Ted,Ved,Cmax,uT,uV,uTV,As,gr,bt,grout:ch.V/(L*B)/1000,Lb,Bb,Hb,mb,ratio:mb/M,soil,pAvg,pMax,okSoil:Number.isFinite(soil)?pMax<=soil:null,okRatio:mb/M>=(val(c,'ratio')||0),ratioReq:val(c,'ratio')||0}},
- outputs(c){const R=this.compute(c);return {M:{l:'Massa machine op skid',v:R.M,u:'kg'},Ted:{l:'Max. trekkracht anker (UGT)',v:R.Ted/1000,u:'kN'},Cmax:{l:'Max. drukkracht anker (UGT)',v:R.Cmax/1000,u:'kN'},pMax:{l:'Max. gronddruk (karakteristiek)',v:R.pMax,u:'kPa'},mb:{l:'Massa fundatieblok',v:R.mb,u:'kg'}}},
+ outputs(c){const R=this.compute(c);return {M:{l:'Massa machine op skid',v:R.M,u:'kg'},L:{l:'Lengte skid',v:R.L,u:'m'},B:{l:'Breedte skid',v:R.B,u:'m'},Ted:{l:'Max. trekkracht anker (UGT)',v:R.Ted/1000,u:'kN'},Cmax:{l:'Max. drukkracht anker (UGT)',v:R.Cmax/1000,u:'kN'},pMax:{l:'Max. gronddruk (karakteristiek)',v:R.pMax,u:'kPa'},mb:{l:'Massa fundatieblok',v:R.mb,u:'kg'}}},
  plan(R){return W=>skidPlan(R,W)},side(R){return W=>skidSide(R,W)},
  body(R){const m1=mark(R.uT<=1),m2=mark(R.uV<=1),m3=mark(R.uTV<=1),m4=mark(R.okSoil),m5=mark(R.okRatio);
   return `<div class="stats">${stat('Massa op skid',fx(R.M,0),'kg',`ZP x ${fx(R.xc)} · y ${fx(R.yc)} · z ${fx(R.zc)} m`)}${stat('Max. trek per anker (UGT)',fx(R.Ted/1000,1),'kN',`capaciteit ${fx(R.FtRd/1000,1)} kN`,R.uT>1?'bad':'')}${stat('Max. druk per anker (UGT)',fx(R.Cmax/1000,1),'kN','overdracht via ondergieting')}${stat('Dwarskracht per anker (UGT)',fx(R.Ved/1000,2),'kN',`capaciteit ${fx(R.FvRd/1000,1)} kN`)}${stat('Gronddruk max. (kar.)',fx(R.pMax,0),'kPa',`gemiddeld ${fx(R.pAvg,0)} kPa`,R.okSoil===false?'bad':'')}${stat('Massa fundatieblok',fx(R.mb,0),'kg',`${fx(R.ratio,2)} × machine`)}</div>
@@ -935,6 +940,7 @@ const ENG0=[
  ['Cat C18 (pakket DE715E0)','Caterpillar','diesel','gen',1500,608,553,'','',6,18.1,'','','','','','','Cat C18 50 Hz: 715 kVA standby / 650 kVA prime; kWm afgeleid (kWe/0,94)','afgeleid uit setvermogen'],
  ['Deutz TCG 7.8 H2','Deutz','h2','gen',1500,'',150,'','1500:150;2200:220',6,7.8,740,1.21,.84,1.06,'',12,'Deutz productblad TCG 7.8 H2: ~150 kW bij 1500 rpm genset, 220 kW max., H2 ~12 kg/h genset, H2 ≥ 98 % (ISO 14687), 25 bar','indicatief (voorlopige data fabrikant)'],
  ['Clarke JU4H-LP20','Clarke','diesel','brand',2100,'','','','1760:45;2100:50;2350:54',4,4.5,'','','','','','','Clarke LPCB-ratings (kW), brandpompmotor','geverifieerd (LPCB)'],
+ ['Clarke JU4H-NL34','Clarke','diesel','brand',3000,'','','','2950:93;3000:94',4,4.5,'','','','','','','Typeplaatje uitgevoerde brandpompset (94 kW bij 3000 rpm, ISO 3046)','typeplaatje; curve beperkt'],
  ['Clarke JU6H-LP60','Clarke','diesel','brand',2100,'','','','1760:149;2100:179;2350:179',6,6.8,'','','','','','','Clarke LPCB-ratings (kW), brandpompmotor','geverifieerd (LPCB)'],
  ['Clarke JU6H-LP84','Clarke','diesel','brand',2100,'','','','1760:181;2100:185;2350:193;2600:205',6,6.8,'','','','','','','Clarke LPCB-ratings (kW); niet tussen 2600–2800 rpm','geverifieerd (LPCB)'],
  ...[[11,'160M',91.4,95],[15,'160L',92.1,110],[18.5,'180M',92.6,160],[22,'180L',93.0,180],[30,'200L',93.6,250],[37,'225S',93.9,310],[45,'225M',94.2,340],[55,'250M',94.6,420],[75,'280S',95.0,560],[90,'280M',95.2,640],[110,'315S/M',95.5,900],[132,'315S/M',95.6,950],[160,'315S/M',95.8,1050],[200,'315L',96.0,1250],[220,'315L',96.3,1300]].map(([P,fr,eta,m])=>[`WEG W22 IE3 ${String(P).replace('.',',')} kW 4p (${fr})`,'WEG','elektro','alg',1485,'','',P,'',0,'',m,'','','',eta,'',P>=110?'WEG W22 IE3 catalogus (frame, rendement); massa indicatief':'Bouwgrootte EN 50347; rendement = IE3-minimum IEC 60034-30-1; massa indicatief','rendement/frame geverifieerd; massa indicatief'])
@@ -1140,144 +1146,184 @@ MOD.set={tag:'Ontwerp van een aangedreven set, stap voor stap',name:'Motorset-on
 /* ---- 9. Pompkamer-ontwerp ---- */
 const RDN=[[50,54.5],[65,70.3],[80,82.5],[100,107.1],[125,131.7],[150,159.3],[200,207.3],[250,260.4],[300,309.7],[350,339.6],[400,388.8]];
 const rV=(Q,d)=>Q/3600/(Math.PI/4*(d/1000)**2);
-const rPick=(Q,vmax)=>RDN.find(([,d])=>rV(Q,d)<=vmax)||RDN[RDN.length-1];
+const rPick=(Q,vmax,min)=>{const L=RDN.filter(([dn])=>!(min>0)||dn>=min);return L.find(([,d])=>rV(Q,d)<=vmax)||L[L.length-1]||RDN[RDN.length-1]};
 const IECKW=[5.5,7.5,11,15,18.5,22,30,37,45,55,75,90,110,132,160,200,250,315,355,400,450,500];
 const RDRV={d2:{t:'2 × diesel (hoofd + reserve)',s:['D','D']},ed:{t:'Elektrisch + diesel als reserve',s:['E','D']},e2:{t:'2 × elektrisch (gescheiden voedingen)',s:['E','E']},d1:{t:'1 × diesel',s:['D']},e1:{t:'1 × elektrisch',s:['E']}};
-const FUELALARM={nfpa:['NFPA 20',66],en:['NEN-EN 12845',75],fm:['FM Global',66],cea:['CEA 4001',50]};
-const isRD=c=>RDRV[c.data.drv]&&RDRV[c.data.drv].s.includes('D'),isRE=c=>RDRV[c.data.drv]&&RDRV[c.data.drv].s.includes('E');
-MOD.room={tag:'Indeling, leidingmaten, koeling, brandstof, stuklijst',name:'Pompkamer-ontwerp',short:'Pompkamer',desc:'Ontwerphulp voor een complete brandbluspompkamer: keuze van aandrijving en watertoevoer, leidingmaten, testleiding, drukinstellingen, koelwater, brandstoftank, ventilatie, verwarming, aansluitwaarde, indeling, stuklijst met voorbeeldmerken en meldingenlijst. Achtergrond staat in de Pompkamer-gids.',
+const RWALL={sw60:['Steenwol-sandwichpaneel 60 mm',.62],sw80:['Steenwol-sandwichpaneel 80 mm',.48],sw100:['Steenwol-sandwichpaneel 100 mm',.39],sw120:['Steenwol-sandwichpaneel 120 mm',.33],sw150:['Steenwol-sandwichpaneel 150 mm',.26],sw200:['Steenwol-sandwichpaneel 200 mm',.2],pir80:['PIR-sandwichpaneel 80 mm',.27],pir100:['PIR-sandwichpaneel 100 mm',.22],beton:['Beton/metselwerk met isolatie (Rc 3,5)',.27],kaal:['Beton/metselwerk zonder isolatie',2],eigen:['Eigen opgave U-waarde',NaN]};
+const RSCOPE=[['pipe','Leidingwerk zuig- en perszijde'],['test','Testleiding met debietmeter'],['jockey','Jockeypomp'],['cool','Koelwaterstraat (diesel)'],['fuel','Brandstoftank (diesel)'],['exh','Uitlaat en carterontluchting (diesel)'],['vent','Ventilatie (diesel)'],['heat','Ruimteverwarming'],['env','Gebouwschil: wanden, dak, deuren'],['layout','Indeling en ruimtecontrole'],['trace','Tracing van leidingen'],['tank','Voorraadtanks: vulling, niveau, verwarming'],['spr','Sprinkler in de pompkamer'],['light','Verlichting en noodverlichting'],['elec','Hoofdverdeler en aansluitwaarde'],['sig','Meldingen naar alarmpaneel']];
+const inS=(c,k)=>!(c.data.scope&&c.data.scope[k]===false);
+const rS=c=>(RDRV[c.data.drv]||RDRV.d2).s,isRD=c=>rS(c).includes('D'),isRE=c=>rS(c).includes('E');
+const engOpts=kind=>()=>[['','Eigen invoer (geen motor uit bibliotheek)'],...(DB.lib.eng||[]).filter(e=>kind==='D'?(e.en==='diesel'&&e.toep==='brand'):e.en==='elektro').map(e=>[e.name,`${e.merk&&!e.name.startsWith(e.merk)?e.merk+' · ':''}${e.name}`])];
+const pmpOpts=()=>[['','Eigen invoer (geen pomp uit bibliotheek)'],...(DB.lib.fpump||[]).map(e=>[e.name,`${e.merk&&!e.name.startsWith(e.merk)?e.merk+' · ':''}${e.name}`])];
+const engKW=(e,n)=>{if(!e)return NaN;const r=e.curve?ratingAt(e,n):NaN;return Number.isFinite(r)?r:num(e.Pco)||num(e.Ppr)||num(e.Pst)};
+const RLINK={pump:{t:'Pompcurve',f:{Q:'Q',p:'H',pchurn:'Hchurn',Pp:'Pmax',n:'n'}},drive:{t:'Aandrijving & koppel'},set:{t:'Motorset-ontwerp'},skid:{t:'Skid & ankers',f:{Ls:'L',Bs:'B'}},elec:{t:'Elektra & schakelkast'}};
+function roomApplyLinks(c,p){const d=c.data;d._links=d._links||{};d.lk=d.lk||{};
+ // verwijder eerder gezette koppelingen uit deze sectie
+ Object.keys(d._links).forEach(k=>{if((d._lkKeys||[]).includes(k))delete d._links[k]});const keys=[];
+ const set=(k,v)=>{d._links[k]=v;keys.push(k)};const has=id=>p&&p.calcs.find(x=>x.id===id);
+ const pu=has(d.lk.pump);if(pu)Object.entries(RLINK.pump.f).forEach(([k,o])=>set(k,`${pu.id}:${o}`));
+ const sk=has(d.lk.skid);if(sk)Object.entries(RLINK.skid.f).forEach(([k,o])=>set(k,`${sk.id}:${o}`));
+ const dr=has(d.lk.drive);if(dr){if(dr.data.kind==='elektro')set('Pm',`${dr.id}:P`);else set('Pe',`${dr.id}:Pd`)}
+ const st=has(d.lk.set);if(st&&!dr){const e=findL('eng',st.data.eng);if(e&&e.en==='elektro')set('Pm',`${st.id}:Pm`);else set('Pe',`${st.id}:Pm`)}
+ d._lkKeys=keys}
+function roomHooks(c){const d=c.data,p=CUR&&CUR.p;
+ if(p&&!d._auto){d._auto=1;d.lk=d.lk||{};['pump','drive','set','skid','elec'].forEach(t=>{if(!d.lk[t]){const x=p.calcs.find(y=>y.type===t);if(x)d.lk[t]=x.id}});roomApplyLinks(c,p)}
+ if(p&&JSON.stringify(d.lk||{})!==d._lkA){roomApplyLinks(c,p);d._lkA=JSON.stringify(d.lk||{})}
+ if(d.pmp!==d._pmpA){const e=findL('fpump',d.pmp);if(e){[['Q','Q'],['p','H'],['pchurn','Hc'],['Pp','Pmax'],['n','n'],['dns','dns'],['dnp','dnp']].forEach(([k,s])=>{if(e[s]!==''&&e[s]!=null&&!(d._links||{})[k])d[k]=e[s]});if(num(e.lx)&&!(d._links||{}).Ls)d.Ls=e.lx;if(num(e.ly)&&!(d._links||{}).Bs)d.Bs=e.ly}d._pmpA=d.pmp}
+ if(d.engD!==d._engDA){const e=findL('eng',d.engD),v=engKW(e,num(d.n)||num(e&&e.n));if(Number.isFinite(v)&&!(d._links||{}).Pe)d.Pe=Math.round(v*10)/10;d._engDA=d.engD}
+ if(d.engE!==d._engEA){const e=findL('eng',d.engE),v=engKW(e);if(Number.isFinite(v)&&!(d._links||{}).Pm)d.Pm=v;d._engEA=d.engE}saveSoon()}
+const nD_=c=>rS(c).filter(x=>x==='D').length;
+MOD.room={tag:'Indeling, leidingmaten, koeling, brandstof, stuklijst',name:'Pompkamer-ontwerp',short:'Pompkamer',desc:'Ontwerphulp voor een brandbluspompkamer: kies pomp, motoren en uitvoering, sluit onderdelen uit die buiten de scope vallen, en krijg leidingmaten, testleiding, drukinstellingen, koelwater, brandstof, ventilatie, verwarming, aansluitwaarde, indeling, een aanpasbare stuklijst en meldingenlijst. Koppelt met Pompcurve, Aandrijving, Motorset, Skid en Elektra.',
  F:[['norm','Norm','',{t:'sel',o:[['nfpa','NFPA 20 / NFPA 25'],['en','NEN-EN 12845']],rr:true}],
-  ['haz','Gevarenklasse','',{t:'sel',o:[['oh','LH / OH (3 uur)'],['hh','HHP / HHS (6 uur)']],show:c=>c.data.norm==='en',hint:'Bepaalt de brandstofvoorraad volgens NEN-EN 12845.'}],
-  ['drv','Aandrijving en redundantie','',{t:'sel',o:Object.entries(RDRV).map(([k,v])=>[k,v.t]),rr:true,w:false}],
+  ['haz','Gevarenklasse','',{t:'sel',o:[['oh','LH / OH (3 uur)'],['hh','HHP / HHS (6 uur)']],show:c=>c.data.norm==='en'}],
+  ['drv','Aandrijving en redundantie','',{t:'sel',o:Object.entries(RDRV).map(([k,v])=>[k,v.t]),rr:true}],
   ['supply','Watertoevoer','',{t:'sel',o:[['tank','Eigen voorraadtank, positieve toeloop'],['zuig','Zuighoogte (pomp boven het waterniveau)'],['net','Openbaar net / stadswater']],rr:true}],
-  ['ntank','Aantal voorraadtanks','',{d:0,show:c=>c.data.supply!=='net',hint:'Voor meldingen (niveau, temperatuur) en vulleidingen.'}],
-  ['Q','Nominaal debiet per pomp','m³/h',{d:0}],['p','Nominale druk','bar',{d:1}],
-  ['pchurn','Afsluitdruk (churn) pomp','bar',{d:1,hint:'Druk bij gesloten persafsluiter, uit de pompcurve. NFPA 20: ≤ 140 % van de nominale druk.'}],
-  ['psmin','Min. statische toeloopdruk','bar',{d:2,hint:'Laagste waterstand in de tank boven de pomp. Negatief bij zuighoogte.'}],
-  ['psmax','Max. statische toeloopdruk','bar',{d:2}],
-  ['Pp','Max. asvermogen pomp','kW',{d:1,hint:'Hoogste waarde over de curve tot 150 % debiet (pompcurve, koppelbaar).'}],
-  ['Pe','Motorvermogen diesel (na derating)','kW',{d:0,show:isRD}],
-  ['sfc','Brandstofverbruik diesel','l/kWh',{d:2,show:c=>isRD(c)&&c.data.norm==='en',hint:'Uit de motordatasheet; ca. 0,25–0,28 l/kWh bij vollast.'}],
-  ['air','Verbrandingslucht','m³/h per kW',{d:1,show:isRD,hint:'Uit de motordatasheet; ca. 4 m³/h per kW voor turbodiesels.'}],
-  ['frad','Warmte naar de ruimte','% van motorvermogen',{d:0,show:isRD,hint:'Straling motor, uitlaat en demper binnen. Ca. 7 % met demper buiten, 10–12 % met demper binnen.'}],
-  ['dT','Toelaatbare temperatuurstijging ruimte','K',{d:0,show:isRD}],
-  ['vL','Luchtsnelheid door vrije doorlaat rooster','m/s',{d:1,show:isRD}],
-  ['vp','Richtwaarde snelheid persleiding bij 150 %','m/s',{d:1}],
+  ['room','Uitvoering pompkamer','',{t:'sel',o:[['prefab','Prefab pompkamer (container)'],['gebouw','Gebouwde pompkamer (los gebouw)'],['inpandig','Ruimte in een bestaand gebouw']],rr:true}],
+  ['pmp','Brandpomp','',{t:'sel',o:pmpOpts,rr:true,w:true}],
+  ['Q','Nominaal debiet per pomp','m³/h',{d:0}],['p','Nominale druk','bar',{d:1}],['n','Toerental pomp','rpm',{d:0}],
+  ['pchurn','Afsluitdruk (churn) pomp','bar',{d:1}],['Pp','Max. asvermogen pomp','kW',{d:1}],
+  ['dns','Zuigflens pomp','DN',{d:0}],['dnp','Persflens pomp','DN',{d:0}],
+  ['psmin','Min. statische toeloopdruk','bar',{d:2}],['psmax','Max. statische toeloopdruk','bar',{d:2}],
+  ['ntank','Aantal voorraadtanks','',{d:0,show:c=>c.data.supply!=='net'}],
+  ['engD','Dieselmotor','',{t:'sel',o:engOpts('D'),rr:true,show:isRD,w:true}],['Pe','Dieselvermogen bij pomptoerental (na derating)','kW',{d:1,show:isRD}],
+  ['engE','Elektromotor','',{t:'sel',o:engOpts('E'),rr:true,show:isRE,w:true}],['Pm','Vermogen elektromotor','kW',{d:1,show:isRE}],
+  ['ftank','Uitvoering brandstoftank','',{t:'sel',o:[['dw','Dubbelwandig met lekdetectie'],['ew','Enkelwandig in lekbak']],show:c=>isRD(c)&&inS(c,'fuel')}],
+  ['sfc','Brandstofverbruik bij vollast','l/kWh',{d:2,show:c=>isRD(c)&&inS(c,'fuel')&&c.data.norm==='en'}],
+  ['air','Verbrandingslucht','m³/h per kW',{d:1,show:c=>isRD(c)&&inS(c,'vent')}],['frad','Warmte naar de ruimte','% van motorvermogen',{d:0,show:c=>isRD(c)&&inS(c,'vent')}],['dT','Toelaatbare temperatuurstijging','K',{d:0,show:c=>isRD(c)&&inS(c,'vent')}],['vL','Luchtsnelheid door vrije doorlaat rooster','m/s',{d:1,show:c=>isRD(c)&&inS(c,'vent')}],
+  ['vp','Richtwaarde snelheid persleiding bij 150 %','m/s',{d:1,show:c=>inS(c,'pipe')}],
   ['L','Lengte pompkamer (binnen)','m'],['B','Breedte pompkamer (binnen)','m'],['H','Hoogte pompkamer (binnen)','m'],
-  ['Ls','Lengte pompset (skid)','m'],['Bs','Breedte pompset (skid)','m'],['gap','Vrije ruimte rondom set','m',{hint:'Onderhouds- en looppad; aanname 0,9 m (vgl. werkruimte vóór een controller).'}],
-  ['Tin','Minimale binnentemperatuur','°C',{d:0,hint:'Prefab praktijk 10 °C. NFPA 20: ≥ 4 °C, en ≥ 21 °C bij diesel zonder blokverwarming (toets editie).'}],
-  ['Tout','Laagste buitentemperatuur','°C',{d:0}],['U','U-waarde wand/dak/vloer','W/m²K',{d:2,hint:'Steenwol-sandwichpaneel 80 mm ≈ 0,5 W/m²K.'}],
-  ['Pj','Vermogen jockeypomp','kW',{d:2}],['Plight','Verlichting en wandcontactdozen','kW',{d:2}],['Ptrace','Tracing leidingen (totaal)','kW',{d:2,hint:'Vorstgevoelige leidingen buiten of in koude zones; praktijk ca. 1 kW per leiding.'}],['Ptank','Tankverwarming (totaal)','kW',{d:2,show:c=>c.data.supply==='tank'}],['ntrace','Aantal getracete leidingen','',{d:0,hint:'Voor meldingen leidingtemperatuur laag.'}]],
- defaults:()=>({norm:'nfpa',haz:'oh',drv:'d2',supply:'tank',ntank:2,Q:114,p:10,pchurn:11,psmin:.4,psmax:.65,Pp:65,Pe:94,sfc:.26,air:4.2,frad:10,dT:10,vL:2.5,vp:4,L:10.2,B:3.6,H:2.9,Ls:3.0,Bs:1.1,gap:.9,Tin:10,Tout:-15,U:.5,Pj:1.1,Plight:.6,Ptrace:4,Ptank:6,ntrace:4}),
- compute(c){const d=c.data,g=k=>val(c,k),en=d.norm==='en',S=(RDRV[d.drv]||RDRV.d2).s,n=S.length,nD=S.filter(x=>x==='D').length,nE=n-nD;
-  const Q=g('Q'),p=g('p'),Q150=1.5*Q,pch=g('pchurn'),psmin=g('psmin')||0,psmax=g('psmax')||0,Pp=g('Pp'),Pe=g('Pe');
-  const vsMax=en?(d.supply==='zuig'?1.5:1.8):4.57,Qs=en?Q:Q150,suc=rPick(Qs,vsMax),vs=rV(Qs,suc[1]);
-  const vp=g('vp')||4,dis=rPick(Q150,vp),vd=rV(Q150,dis[1]);
+  ['Ls','Lengte pompset (skid)','m',{show:c=>inS(c,'layout')}],['Bs','Breedte pompset (skid)','m',{show:c=>inS(c,'layout')}],['gap','Vrije ruimte rondom set','m',{show:c=>inS(c,'layout')}],
+  ['wall','Wanden en dak','',{t:'sel',o:Object.entries(RWALL).map(([k,v])=>[k,v[0]+(Number.isFinite(v[1])?` (U ${String(v[1]).replace('.',',')})`:'')]),rr:true,w:true,show:c=>inS(c,'heat')||inS(c,'env')}],
+  ['U','U-waarde wanden en dak','W/m²K',{d:2,show:c=>c.data.wall==='eigen'&&(inS(c,'heat')||inS(c,'env'))}],['Uf','U-waarde vloer','W/m²K',{d:2,show:c=>inS(c,'heat')}],
+  ['Tin','Minimale binnentemperatuur','°C',{d:0,show:c=>inS(c,'heat')}],['Tout','Laagste buiten- of omgevingstemperatuur','°C',{d:0,show:c=>inS(c,'heat')}],['heatU','Vermogen per verwarmingstoestel','kW',{t:'sel',o:[['1','1 kW'],['2','2 kW'],['3','3 kW']],show:c=>inS(c,'heat')}],
+  ['Pj','Vermogen jockeypomp','kW',{d:2,show:c=>inS(c,'jockey')}],['Plight','Verlichting en wandcontactdozen','kW',{d:2,show:c=>inS(c,'light')}],
+  ['ntrace','Aantal getracete leidingen','',{d:0,show:c=>inS(c,'trace')}],['Ptrace','Tracing per leiding','kW',{d:2,show:c=>inS(c,'trace')}],
+  ['Ptank','Tankverwarming (totaal)','kW',{d:2,show:c=>inS(c,'tank')&&c.data.supply==='tank'}]],
+ G:[['Uitgangspunten',['norm','haz','drv','supply','room']],['Pomp',['pmp','Q','p','n','pchurn','Pp','dns','dnp','psmin','psmax','ntank']],['Motoren',['engD','Pe','engE','Pm']],['Diesel: brandstof en ventilatie',['ftank','sfc','air','frad','dT','vL']],['Leidingen en ruimte',['vp','L','B','H','Ls','Bs','gap']],['Gebouwschil en klimaat',['wall','U','Uf','Tin','Tout','heatU']],['Elektra',['Pj','Plight','ntrace','Ptrace','Ptank']]],
+ SC:[['g','Groep','',{t:'text'}],['o','Onderdeel','',{t:'text'}],['a','Aantal','',{d:0}],['m','Maat / kenmerk','',{t:'text'}],['v','Merk / type','',{t:'text'}],['r','Opmerking','',{t:'text'}]],
+ MC:[['n','Melding','',{t:'text'}],['src','Bron','',{t:'text'}],['t','Soort','',{t:'sel',o:['alarm','storing','status','bewaking']}],['ct','Contact','',{t:'sel',o:['NO','NC','wissel']}],['on','Doormelden','',{t:'sel',o:['ja','nee']}],['naar','Naar','',{t:'text'}]],
+ defaults:()=>({norm:'nfpa',haz:'oh',drv:'d2',supply:'tank',room:'prefab',ntank:2,pmp:'',Q:114,p:10,n:2950,pchurn:11,Pp:65,dns:100,dnp:80,psmin:.4,psmax:.65,engD:'',Pe:94,engE:'',Pm:75,ftank:'dw',sfc:.26,air:4.2,frad:10,dT:10,vL:2.5,vp:4,L:10.2,B:3.6,H:2.9,Ls:3.0,Bs:1.1,gap:.9,wall:'sw80',U:.5,Uf:.35,Tin:10,Tout:-15,heatU:'2',Pj:1.1,Plight:.6,ntrace:4,Ptrace:1,Ptank:6,scope:{},lk:{}}),
+ compute(c){const d=c.data,g=k=>val(c,k),en=d.norm==='en',S=rS(c),n=S.length,nD=S.filter(x=>x==='D').length,nE=n-nD,sc=k=>inS(c,k);
+  const Q=g('Q'),p=g('p'),Q150=1.5*Q,pch=g('pchurn'),psmin=g('psmin')||0,psmax=g('psmax')||0,Pp=g('Pp'),Pe=g('Pe'),Pm=g('Pm'),dns=g('dns'),dnp=g('dnp');
+  const vsMax=en?(d.supply==='zuig'?1.5:1.8):4.57,Qs=en?Q:Q150,sucV=rPick(Qs,vsMax),suc=rPick(Qs,vsMax,dns),vs=rV(Qs,suc[1]);
+  const vp=g('vp')||4,disV=rPick(Q150,vp),dis=rPick(Q150,vp,dnp),vd=rV(Q150,dis[1]);
   const fm=rPick(Q150,7),vfm=rV(Q150,fm[1]),tl=rPick(Q150,Math.min(6,vp*1.5)),vtl=rV(Q150,tl[1]);
   const churnPct=pch/p*100,pmax=pch+Math.max(psmax,0);
-  // drukinstellingen
-  const st=[];if(en){const P=pch+psmin;st.push(['Jockeypomp stopt',P]);st.push(['Jockeypomp start',P-.5]);S.forEach((t,i)=>st.push([`Pomp ${i+1} (${t==='D'?'diesel':'elektrisch'}) start`,P*(i?0.6:0.8)]))}
-  else{const stop=pch+psmin;st.push(['Jockeypomp stopt',stop]);st.push(['Jockeypomp start',stop-.7]);S.forEach((t,i)=>st.push([`Pomp ${i+1} (${t==='D'?'diesel':'elektrisch'}) start`,stop-.7-.35*(i+1)]))}
+  const st=[];if(en){const P=pch+psmin;if(sc('jockey')){st.push(['Jockeypomp stopt',P]);st.push(['Jockeypomp start',P-.5])}S.forEach((t,i)=>st.push([`Pomp ${i+1} (${t==='D'?'diesel':'elektrisch'}) start`,P*(i?0.6:0.8)]))}
+  else{const stop=pch+psmin;if(sc('jockey')){st.push(['Jockeypomp stopt',stop]);st.push(['Jockeypomp start',stop-.7])}S.forEach((t,i)=>st.push([`Pomp ${i+1} (${t==='D'?'diesel':'elektrisch'}) start`,stop-.7-.35*(i+1)]))}
   const Qj=Math.max(.25,Q*.01);
-  // diesel
-  const cool=nD?Pe*1:NaN,fuel=nD?(en?Pe*(g('sfc')||.26)*(d.haz==='hh'?6:3)*1.1:Pe*5.07*1.1):NaN,fuelAl=en?75:66;
-  const Vc=nD?Pe*(g('air')||4.2):0,Qrad=nD?Pe*(g('frad')||10)/100:0,dT=g('dT')||10,Vk=nD?Qrad/(1.2*1.005*dT)*3600:0,vL=g('vL')||2.5;
+  const cool=nD&&sc('cool')?Pe:NaN,fuel=nD&&sc('fuel')?(en?Pe*(g('sfc')||.26)*(d.haz==='hh'?6:3)*1.1:Pe*5.07*1.1):NaN,fuelAl=en?75:66;
+  const vent=nD&&sc('vent'),Vc=vent?Pe*(g('air')||4.2):0,Qrad=vent?Pe*(g('frad')||10)/100:0,dT=g('dT')||10,Vk=vent?Qrad/(1.2*1.005*dT)*3600:0,vL=g('vL')||2.5;
   const Vin=(Vc+Vk)*nD,Vout=Vk*nD,Ain=Vin/3600/vL,Aout=Vout/3600/vL;
-  // ruimte
   const L=g('L'),B=g('B'),H=g('H'),Ls=g('Ls'),Bs=g('Bs'),gap=g('gap')||.9,needL=n*Ls+(n+1)*gap,needB=Bs+2*gap,okL=needL<=L,okB=needB<=B,spare=L-needL;
-  const Aenv=2*(L+B)*H+2*L*B,Tin=g('Tin'),Tout=g('Tout'),Pheat=Aenv*(g('U')||.5)*(Tin-Tout)/1000*1.25,nheat=Math.max(1,Math.ceil(Pheat/2));
-  // motor elektrisch
-  const motor=nE?IECKW.find(k=>k>=Pp)||NaN:NaN;
-  const okDiesel=nD?Pe>=Pp:null,okChurn=en?null:churnPct<=140;
-  // test- en drukproef
+  const W=RWALL[d.wall]||RWALL.sw80,U=d.wall==='eigen'?g('U'):W[1],Uf=g('Uf'),Awr=2*(L+B)*H+L*B,Af=L*B,Tin=g('Tin'),Tout=g('Tout');
+  const heat=sc('heat'),Pheat=heat?(Awr*U+Af*(Number.isFinite(Uf)?Uf:.35))*(Tin-Tout)/1000*1.25:NaN,hu=num(d.heatU)||2,nheat=heat?Math.max(1,Math.ceil(Pheat/hu)):0;
+  const motor=nE?(Number.isFinite(Pm)?Pm:IECKW.find(k=>k>=Pp)||NaN):NaN;
+  const okDiesel=nD?Pe>=Pp:null,okMotor=nE?motor>=Pp:null,okChurn=en?null:churnPct<=140;
   const ptest=en?Math.max(15,1.5*pmax):Math.max(13.8,pmax+3.4);
-  // aansluitwaarde hoofdverdeler (zonder elektrische brandpomp)
-  const loads=[['Jockeypomp',g('Pj')||0],...S.map((t,i)=>t==='D'?[`Controller diesel ${i+1} (lader, blokverwarming)`,1.5]:null).filter(Boolean),[`Ruimteverwarming ${nheat} × 2 kW`,nheat*2],['Verlichting en wandcontactdozen',g('Plight')||0],['Tracing leidingen',g('Ptrace')||0],...(d.supply==='tank'?[['Tankverwarming',g('Ptank')||0]]:[]),['Alarmpaneel en stuurspanning',.75],...(nD?[['Motorgestuurde ventilatieroosters',.1*2*nD]]:[])];
+  const ntrace=sc('trace')?Math.max(0,Math.round(num(d.ntrace)||0)):0,ntank=d.supply==='net'?0:Math.max(0,Math.round(num(d.ntank)||0));
+  const loads=[...(sc('jockey')?[['Jockeypomp',g('Pj')||0,3]]:[]),...S.map((t,i)=>t==='D'?[`Controller diesel ${i+1} (laders, blokverwarming)`,1.5,1]:null).filter(Boolean),...(heat?[[`Ruimteverwarming ${nheat} × ${fx(hu,0)} kW`,nheat*hu,1]]:[]),...(sc('light')?[['Verlichting en wandcontactdozen',g('Plight')||0,1]]:[]),...(ntrace?[[`Tracing ${ntrace} leidingen`,ntrace*(g('Ptrace')||0),1]]:[]),...(sc('tank')&&d.supply==='tank'?[['Tankverwarming',g('Ptank')||0,1]]:[]),...(sc('sig')?[['Alarmpaneel en stuurspanning',.75,1]]:[]),...(vent?[['Motorgestuurde ventilatieroosters',.1*2*nD,1]]:[])];
   const Pmdp=loads.reduce((s,x)=>s+x[1],0),Imdp=Pmdp*1000/(Math.sqrt(3)*400*.95);
-  return {d,en,S,n,nD,nE,Q,Q150,p,pch,psmin,psmax,Pp,Pe,suc,vs,vsMax,Qs,dis,vd,vp,fm,vfm,tl,vtl,churnPct,pmax,st,Qj,cool,fuel,fuelAl,Vc,Qrad,Vk,Vin,Vout,Ain,Aout,vL,L,B,H,Ls,Bs,gap,needL,needB,okL,okB,spare,Aenv,Tin,Tout,Pheat,nheat,motor,okDiesel,okChurn,ptest,loads,Pmdp,Imdp,ntank:d.supply==='net'?0:Math.max(0,Math.round(num(d.ntank)||0)),ntrace:Math.max(0,Math.round(num(d.ntrace)||0))}},
- outputs(c){const R=this.compute(c);return {Q150:{l:'Debiet 150 %',v:R.Q150,u:'m³/h'},DNs:{l:'Zuigleiding DN',v:R.suc[0],u:''},DNp:{l:'Persleiding DN',v:R.dis[0],u:''},cool:{l:'Koelwaterdebiet per diesel',v:R.cool,u:'l/min'},fuel:{l:'Brandstoftank per diesel',v:R.fuel,u:'l'},Vin:{l:'Luchtaanvoer ventilatie',v:R.Vin,u:'m³/h'},Pheat:{l:'Verwarmingsvermogen',v:R.Pheat,u:'kW'},Pmdp:{l:'Aansluitwaarde hoofdverdeler',v:R.Pmdp,u:'kW'},ptest:{l:'Beproevingsdruk',v:R.ptest,u:'bar'}}},
- bom(R){const d=R.d,rows=[],add=(g,o,a,m,v,r='')=>{if(a>0)rows.push([g,o,a,m,v,r])},n=R.n,D=R.nD,E=R.nE,ds=`DN${R.suc[0]}`,dp=`DN${R.dis[0]}`;
-  add('Pompsets','Horizontale centrifugaalpomp (end-suction of split-case), gelist/goedgekeurd',n,`${fx(R.Q,0)} m³/h · ${fx(R.p,1)} bar`,'bv. Standart SNK (UL/FM), of gelijkwaardig','Curve getest tot 150 %; zie module Pompcurve');
-  add('Pompsets','Dieselmotor brandweerpompuitvoering',D,`≥ ${fx(R.Pp,0)} kW na derating`,'bv. Clarke JU4H / JU6H (John Deere-basis)','Warmtewisselaar, 2 accusets, overtoerenbeveiliging 120 %');
-  add('Pompsets','Elektromotor IE3, IEC',E,Number.isFinite(R.motor)?`${fx(R.motor,1)} kW`:'—','bv. ABB, Siemens of WEG','Thermische beveiliging in de brandpompcontroller niet uitschakelend');
-  add('Pompsets','Flexibele koppeling met beschermkap',n,'','bv. Vulkan, Rexnord of gelijkwaardig','Uitlijnen na plaatsen (zie gids)');
-  add('Pompsets','Brandpompcontroller, NFPA 20-gelist / EN 12845',n,D?'diesel: 230 V 1N~, ca. 1,5 kW':'','bv. Tornatech, Metron of gelijkwaardig','Start automatisch, stopt alleen handmatig');
-  add('Zuigzijde','OS&Y-wigschuif met standmelding',2*n,ds+' flens','bv. Tyco TJR + Potter OSYSU-2','Melding “dicht” naar alarmpaneel');
-  add('Zuigzijde','Excentrisch verloopstuk, vlakke bovenkant',n,`${ds} → zuigflens pomp`,'','Geen luchtzak vóór de pomp');
-  add('Zuigzijde','Manometer + manometerafsluiter (zuig)',n,'½"','bv. WIKA 213 + afsluiter',d.supply==='zuig'?'Mano-vacuümmeter':'');
-  if(d.supply==='zuig')add('Zuigzijde','Voetklep met korf + vulvoorziening (vulreservoir)',n,ds,'','Centrifugaalpomp is niet zelfaanzuigend');
-  if(d.supply!=='net')add('Zuigzijde','Antivortexplaat in de tank',n*R.ntank>0?n:0,'','','Bij de zuigaansluiting in de tank');
-  add('Perszijde','Terugslagklep',n,dp+' groef','bv. Tyco CV-1F','');
-  add('Perszijde','Vlinderklep met standmelding',n,dp+' wafer','bv. Tyco BFV-300','Melding “dicht” naar alarmpaneel');
-  add('Perszijde','Manometer + manometerafsluiter (pers)',n,'½"','bv. WIKA 213','');
-  add('Perszijde','Druktransmitter per controller (op meetleiding)',n,'½"','bv. Endress+Hauser Cerabar PMP11','Meetleiding met terugslagkleppen (lekgat 2,4 mm, NFPA)');
-  add('Perszijde','Drukschakelaars jockey / lage druk persleiding',2,'½"','bv. Danfoss RT5','');
-  add('Testleiding','Elektromagnetische debietmeter met display',1,`DN${R.fm[0]}`,'bv. KROHNE OPTIFLUX 2100W','Bereik tot ≥ 175 % nominaal');
-  add('Testleiding','Vlinderklep met standmelding (open)',n+1,`DN${R.tl[0]}`,'bv. Tyco BFV-300 + Eaton LS-11','Per pomp één + regelafsluiter');
-  add('Testleiding','Aftapkraan testleiding',1,'¾"','bv. Broen Ballofix','');
-  add('Jockeypomp','Meertraps centrifugaalpomp',1,`ca. ${fx(R.Qj,1)} m³/h · ${fx(R.st[0][1],1)} bar`,'bv. Grundfos CR of Lowara e-SV','');
-  add('Jockeypomp','Kogelkranen, vuilvanger, terugslagklep',1,'1"','bv. Oventrop vuilvanger, Watts terugslagklep','Persafsluiter vergrendeld open');
-  if(D){add('Koelwater','Koelwaterstraat: filter, drukregelaar, magneetklep, handbediende bypass',D,`${fx(R.Pe,0)} l/min`,'onderdelen bv. Watts, Danfoss EV220B','Retour zonder afsluiters, vorstvrij, ≥ maat aansluiting');
-   add('Koelwater','3-weg kogelkraan retour (naar tank of riool) + aftap',D,'1¼"','bv. Broen Ballofix (aftap)','');
-   add('Brandstof','Dagtank dubbelwandig met lekdetectie, niveaumeting en vlotter laag',D,`${fx(R.fuel,0)} l`,'','Ontluchting naar buiten met vlamkering; diesel EN 590');
-   add('Brandstof','Vulvoorziening + overvulfluit',D,'','','Fluit stopt bij 95 %');
-   add('Uitlaat','Uitlaatcompensator, demper, leiding met regenkap',D,'','','Spanningsvrij monteren; vonkenvanger jaarlijks reinigen');
-   add('Uitlaat','Carterontluchting naar buiten',D,'≥ DN25','','Stijgend ≥ 1 cm/m, kijkglas + oliepot');
-   add('Ventilatie','Motorgestuurd ventilatierooster (in- en uitlaat)',2*D,`vrije doorlaat ≥ ${fx(R.Ain/D,2)} / ${fx(R.Aout/D,2)} m²`,'','Open bij draaien, sluit bij stilstand, standmelding')}
-  add('Klimaat','Elektrische ruimteverwarming 2 kW',R.nheat,'230 V','bv. Schultze RIRO-A 2000 W','Met werkschakelaar per verwarming');
-  add('Klimaat','Thermostaat ruimte (verwarming + alarm laag)',2,'','bv. Danfoss RT4','');
-  add('Klimaat','Thermostaat leiding/buitentemperatuur laag',R.ntrace+1,'','bv. Danfoss RT14','');
-  add('Klimaat','Zelfregelende tracing + aansluitdoos per leiding',R.ntrace,'','','Bewaakt via hoofdverdeler');
-  add('Elektra','Hoofdverdeler 3N~400/230 V met jockeysturing',1,`${fx(R.Pmdp,1)} kW`,'','Potentiaalvrije storingscontacten');
-  add('Elektra','Fasebewakingsrelais',1,'','bv. Schneider Electric RM4TG20','');
-  add('Elektra','Alarmpaneel / verzameldoos voor doormeldingen',1,'','','Alle meldingen bedraad');
-  add('Elektra','Verlichting + noodverlichting boven elke deur',1,'','bv. Eaton Nexit (nood)','Schakelaar bij elke deur');
-  add('Sprinkler pompkamer','Vlinderklep met melding, terugslagklep, flowschakelaar, test/aftap, sprinklers',1,'DN50','bv. Tyco BFV-300, Viking VSR flowschakelaar','');
-  if(R.ntank){add('Tankvulling','Magneetklep vullen (NC) + aftap (NO), kijkglas',R.ntank,'1" / ½"','bv. Watts','Op niveauschakelaars');
-   add('Tankvulling','Niveauvlotters laag/hoog + thermostaat tank',R.ntank,'','bv. Danfoss RT14','')}
+  const pump=findL('fpump',d.pmp),engD=findL('eng',d.engD),engE=findL('eng',d.engE);
+  return {d,en,S,n,nD,nE,Q,Q150,p,pch,psmin,psmax,Pp,Pe,dns,dnp,suc,sucV,vs,vsMax,Qs,dis,disV,vd,vp,fm,vfm,tl,vtl,churnPct,pmax,st,Qj,cool,fuel,fuelAl,vent,Vc,Qrad,Vk,Vin,Vout,Ain,Aout,vL,dT,L,B,H,Ls,Bs,gap,needL,needB,okL,okB,spare,W,U,Uf,Awr,Af,Tin,Tout,heat,Pheat,nheat,hu,motor,okDiesel,okMotor,okChurn,ptest,loads,Pmdp,Imdp,ntank,ntrace,pump,engD,engE,sc}},
+ outputs(c){const R=this.compute(c);return {Q150:{l:'Debiet 150 %',v:R.Q150,u:'m³/h'},DNs:{l:'Zuigleiding DN',v:R.suc[0],u:''},DNp:{l:'Persleiding DN',v:R.dis[0],u:''},cool:{l:'Koelwaterdebiet per diesel',v:R.cool,u:'l/min'},fuel:{l:'Brandstoftank per diesel',v:R.fuel,u:'l'},Vin:{l:'Luchtaanvoer ventilatie',v:R.Vin,u:'m³/h'},Pheat:{l:'Verwarmingsvermogen',v:R.Pheat,u:'kW'},Pmdp:{l:'Aansluitwaarde hoofdverdeler',v:R.Pmdp,u:'kW'},ptest:{l:'Beproevingsdruk',v:R.ptest,u:'bar'},Pmotor:{l:'Vermogen elektromotor brandpomp',v:R.motor,u:'kW'}}},
+ genBom(R){const d=R.d,rows=[],add=(g,o,a,m,v,r='')=>{if(a>0)rows.push({g,o,a,m,v,r})},n=R.n,D=R.nD,E=R.nE,ds=`DN${R.suc[0]}`,dp=`DN${R.dis[0]}`,sc=R.sc,P=R.pump,eD=R.engD,eE=R.engE;
+  add('Pompsets','Brandpomp',n,`${fx(R.Q,0)} m³/h · ${fx(R.p,1)} bar · ${fx(num(d.n),0)} rpm · zuig DN${fx(R.dns,0)} / pers DN${fx(R.dnp,0)}`,P?`${P.merk||''} ${P.name}`.trim():'nog te kiezen','Curve getest tot 150 %; zie module Pompcurve');
+  add('Pompsets','Dieselmotor brandweerpompuitvoering',D,`${fx(R.Pe,0)} kW bij ${fx(num(d.n),0)} rpm`,eD?`${eD.merk||''} ${eD.name}`.trim():'nog te kiezen','Warmtewisselaar, 2 accusets, overtoerenbeveiliging 120 %');
+  add('Pompsets','Elektromotor',E,`${fx(R.motor,1)} kW`,eE?`${eE.merk||''} ${eE.name}`.trim():'nog te kiezen','Aparte, beveiligde voeding');
+  add('Pompsets','Flexibele koppeling met beschermkap',n,'','','Uitlijnen na plaatsen');
+  add('Pompsets','Brandpompcontroller (gelist volgens gekozen norm)',n,'','','Start automatisch, stopt alleen handmatig');
+  if(sc('pipe')){add('Zuigzijde','OS&Y-wigschuif met standmelding',2*n,ds+' flens','bv. Tyco TJR + Potter OSYSU-2','Melding “dicht” naar alarmpaneel');
+   if(R.suc[0]>R.dns)add('Zuigzijde','Excentrisch verloopstuk, vlakke bovenkant',n,`${ds} → DN${fx(R.dns,0)}`,'','Geen luchtzak vóór de pomp');
+   add('Zuigzijde','Manometer + manometerafsluiter (zuig)',n,'½"','bv. WIKA 213',d.supply==='zuig'?'Mano-vacuümmeter':'');
+   if(d.supply==='zuig')add('Zuigzijde','Voetklep met korf + vulvoorziening',n,ds,'','Centrifugaalpomp is niet zelfaanzuigend');
+   if(R.dis[0]>R.dnp)add('Perszijde','Concentrisch verloopstuk',n,`DN${fx(R.dnp,0)} → ${dp}`,'','');
+   add('Perszijde','Terugslagklep',n,dp,'bv. Tyco CV-1F','');add('Perszijde','Vlinderklep met standmelding',n,dp,'bv. Tyco BFV-300','Melding “dicht” naar alarmpaneel');
+   add('Perszijde','Manometer + manometerafsluiter (pers)',n,'½"','bv. WIKA 213','');add('Perszijde','Druktransmitter per controller op meetleiding',n,'½"','bv. Endress+Hauser Cerabar PMP11','Meetleiding met terugslagkleppen')}
+  if(sc('test')){add('Testleiding','Elektromagnetische debietmeter met display',1,`DN${R.fm[0]}`,'bv. KROHNE OPTIFLUX 2100W','Bereik tot ≥ 175 % nominaal');add('Testleiding','Vlinderklep met standmelding',n+1,`DN${R.tl[0]}`,'bv. Tyco BFV-300 + Eaton LS-11','Per pomp één + regelafsluiter')}
+  if(sc('jockey')){add('Jockeypomp','Meertraps centrifugaalpomp',1,`ca. ${fx(R.Qj,1)} m³/h · ${fx(R.st[0]?R.st[0][1]:NaN,1)} bar`,'bv. Grundfos CR of Lowara e-SV','');add('Jockeypomp','Kogelkranen, vuilvanger, terugslagklep, drukschakelaars',1,'1"','bv. Danfoss RT5','Persafsluiter vergrendeld open')}
+  if(D&&sc('cool'))add('Koelwater','Koelwaterstraat: filter, drukregelaar, magneetklep, bypass',D,`${fx(R.cool,0)} l/min`,'bv. Danfoss EV220B (magneetklep)','Retour zonder afsluiters, vorstvrij');
+  if(D&&sc('fuel'))add('Brandstof',d.ftank==='ew'?'Dagtank enkelwandig in lekbak':'Dagtank dubbelwandig met lekdetectie',D,`${fx(R.fuel,0)} l`,'','Niveaumeting, vlotter laag, ontluchting naar buiten met vlamkering');
+  if(D&&sc('exh'))add('Uitlaat','Compensator, demper, leiding met regenkap, carterontluchting ≥ DN25',D,'','','Spanningsvrij monteren');
+  if(R.vent)add('Ventilatie','Motorgestuurd ventilatierooster (in + uit)',2*D,`vrij ≥ ${fx(R.Ain/D,2)} / ${fx(R.Aout/D,2)} m²`,'','Open bij draaien, dicht bij stilstand');
+  if(sc('env')){const area=2*(R.L+R.B)*R.H;add('Gebouwschil','Wanden',1,`${fx(area,0)} m² · ${R.W[0]}`,d.wall.startsWith('sw')?'bv. Vulcasteel Wall 1130':'','');add('Gebouwschil','Dak',1,`${fx(R.L*R.B,0)} m²`,'','Afschot, dakafvoer');add('Gebouwschil','Deur(en) met paniekbeslag',2,'','','');if(d.room==='prefab')add('Gebouwschil','Stalen chassis met bevestigingsstrips',1,`${fx(R.L,1)} × ${fx(R.B,1)} m`,'','Fundatie vlak klasse 3 (NEN 2747)')}
+  if(R.heat){add('Klimaat','Elektrische verwarming',R.nheat,`${fx(R.hu,0)} kW, 230 V`,'bv. Schultze RIRO-A','Met werkschakelaar');add('Klimaat','Thermostaat ruimte (verwarming + alarm)',2,'','bv. Danfoss RT4','')}
+  if(R.ntrace)add('Klimaat','Tracing + thermostaat per leiding',R.ntrace,'','bv. Danfoss RT14','');
+  if(sc('elec')){add('Elektra','Hoofdverdeler 3N~400/230 V',1,`${fx(R.Pmdp,1)} kW`,'','Potentiaalvrije storingscontacten');add('Elektra','Fasebewakingsrelais',1,'','bv. Schneider Electric RM4TG20','')}
+  if(sc('sig'))add('Elektra','Alarmpaneel / verzameldoos',1,'','','');
+  if(sc('light'))add('Elektra','Verlichting + noodverlichting boven elke deur',1,'','bv. Eaton Nexit','');
+  if(sc('spr'))add('Sprinkler pompkamer','Afsluiter met melding, terugslagklep, flowschakelaar, sprinklers',1,'DN50','bv. Viking VSR flowschakelaar','');
+  if(sc('tank')&&R.ntank)add('Tankvulling','Magneetkleppen vullen/aftap, niveauvlotters, thermostaat',R.ntank,'','bv. Watts, Danfoss RT14','');
   return rows},
- sigs(R){const s=[],a=(x,src,t='alarm')=>s.push([x,src,t]);a('Netspanning / stuurspanning weg','Hoofdverdeler');a('Storing jockeypomp','Hoofdverdeler');
-  R.S.forEach((t,i)=>{const k=`Controller ${i+1}`;a(`Pomp ${i+1}: controller uit of op handbediening`,k);a(`Pomp ${i+1} draait`,k,'status');a(`Pomp ${i+1}: aanvraag (pump on demand)`,k);a(`Pomp ${i+1}: startfout`,k);a(`Pomp ${i+1}: storing pomp of controller`,k);if(t==='D')a(`Pomp ${i+1}: brandstofniveau laag`,k);else a(`Pomp ${i+1}: fasefout / netspanning weg`,k)});
-  for(let i=1;i<=R.n;i++){a(`Zuigafsluiter ${i}.1 dicht`,'Standschakelaar');a(`Zuigafsluiter ${i}.2 dicht`,'Standschakelaar');a(`Persafsluiter ${i} dicht`,'Standschakelaar')}
-  for(let i=1;i<=R.n+1;i++)a(`Testafsluiter ${i} open`,'Standschakelaar');
-  a('Ruimtetemperatuur laag','Thermostaat');for(let i=1;i<=R.ntrace;i++)a(`Leidingtemperatuur laag, leiding ${i}`,'Thermostaat');
-  a('Lage druk persleiding','Drukschakelaar');a('Sprinkler pompkamer: stroming','Flowschakelaar');a('Sprinkler pompkamer: afsluiter dicht','Standschakelaar');
-  for(let i=1;i<=R.ntank;i++){a(`Tank ${i}: niveau laag`,'Vlotter');a(`Tank ${i}: niveau hoog`,'Vlotter');a(`Tank ${i}: temperatuur laag`,'Thermostaat')}
+ genSig(R){const s=[],sc=R.sc,a=(n,src,t='alarm')=>s.push({n,src,t,ct:'wissel',on:'ja',naar:'Alarmpaneel'});
+  if(sc('elec'))a('Netspanning / stuurspanning weg','Hoofdverdeler');if(sc('jockey'))a('Storing jockeypomp','Hoofdverdeler');
+  R.S.forEach((t,i)=>{const k=`Controller ${i+1}`;a(`Pomp ${i+1}: controller uit of op handbediening`,k);a(`Pomp ${i+1} draait`,k,'status');a(`Pomp ${i+1}: aanvraag`,k);a(`Pomp ${i+1}: startfout`,k);a(`Pomp ${i+1}: storing pomp of controller`,k,'storing');if(t==='D'&&sc('fuel'))a(`Pomp ${i+1}: brandstofniveau laag`,k);if(t==='E')a(`Pomp ${i+1}: fasefout / netspanning weg`,k,'storing')});
+  if(sc('pipe'))for(let i=1;i<=R.n;i++){a(`Zuigafsluiter ${i}.1 dicht`,'Standschakelaar','bewaking');a(`Zuigafsluiter ${i}.2 dicht`,'Standschakelaar','bewaking');a(`Persafsluiter ${i} dicht`,'Standschakelaar','bewaking')}
+  if(sc('test'))for(let i=1;i<=R.n+1;i++)a(`Testafsluiter ${i} open`,'Standschakelaar','bewaking');
+  if(R.heat)a('Ruimtetemperatuur laag','Thermostaat');for(let i=1;i<=R.ntrace;i++)a(`Leidingtemperatuur laag, leiding ${i}`,'Thermostaat');
+  if(sc('pipe'))a('Lage druk persleiding','Drukschakelaar');if(sc('spr')){a('Sprinkler pompkamer: stroming','Flowschakelaar');a('Sprinkler pompkamer: afsluiter dicht','Standschakelaar','bewaking')}
+  if(sc('tank'))for(let i=1;i<=R.ntank;i++){a(`Tank ${i}: niveau laag`,'Vlotter');a(`Tank ${i}: niveau hoog`,'Vlotter');a(`Tank ${i}: temperatuur laag`,'Thermostaat')}
   return s},
+ bom(c,R){return Array.isArray(c.data.bom)?c.data.bom:this.genBom(R)},
+ sigs(c,R){return Array.isArray(c.data.sig)?c.data.sig:this.genSig(R)},
  plan(R){return W=>roomPlan(R,W)},
- body(R){const D=R.nD,u=x=>fx(x,2);
-  return `<div class="stats">${stat('Zuigleiding',`DN${R.suc[0]}`,'',`${u(R.vs)} m/s bij ${fx(R.Qs,0)} m³/h (max ${fx(R.vsMax,2)})`)}${stat('Persleiding',`DN${R.dis[0]}`,'',`${u(R.vd)} m/s bij 150 %`)}${stat('Debietmeter testleiding',`DN${R.fm[0]}`,'',`${u(R.vfm)} m/s bij ${fx(R.Q150,0)} m³/h`)}${stat('Beproevingsdruk',fx(R.ptest,1),'bar','2 uur, zonder drukverlies')}
-  ${D?stat('Koelwater per diesel',fx(R.cool,0),'l/min','ca. 1 l/min per kW motorvermogen')+stat('Brandstoftank per diesel',fx(R.fuel,0),'l',R.en?'vollast × uren + 10 %':'5,07 l/kW + 10 % (1 gal/hp)')+stat('Luchtaanvoer',fx(R.Vin,0),'m³/h',`alle diesels draaiend · rooster ≥ ${fx(R.Ain,2)} m² vrij`):''}
-  ${stat('Ruimteverwarming',fx(R.Pheat,1),'kW',`${R.nheat} × 2 kW · ${fx(R.Tin,0)} °C bij ${fx(R.Tout,0)} °C buiten`)}${stat('Aansluitwaarde hoofdverdeler',fx(R.Pmdp,1),'kW',`ca. ${fx(R.Imdp,0)} A per fase bij 3 × 400 V`)}${R.nE?stat('Elektromotor brandpomp',fx(R.motor,1),'kW','eerstvolgende IEC-maat ≥ asvermogen; aparte voeding'):''}</div>
-  <h3 style="margin-top:16px">Indeling (schematisch)</h3><div class="fig" id="ch-room"></div>
-  <p class="hint">Sets op een rij langs de lengte met ${fx(R.gap,1)} m vrije ruimte rondom. Nodig ${fx(R.needL,1)} × ${fx(R.needB,1)} m, beschikbaar ${fx(R.L,1)} × ${fx(R.B,1)} m${R.okL&&R.okB?`; ${fx(R.spare,1)} m over voor hoofdverdeler, alarmpaneel, jockeypomp en testleiding.`:'. <b class="bad">Past niet: vergroot de ruimte of zet de sets anders.</b>'}</p>
+ body(R){const D=R.nD,u=x=>fx(x,2),sc=R.sc;
+  return `<div class="stats">${sc('pipe')?stat('Zuigleiding',`DN${R.suc[0]}`,'',`${u(R.vs)} m/s bij ${fx(R.Qs,0)} m³/h (max ${fx(R.vsMax,2)}); pompflens DN${fx(R.dns,0)}`)+stat('Persleiding',`DN${R.dis[0]}`,'',`${u(R.vd)} m/s bij 150 %; pompflens DN${fx(R.dnp,0)}`):''}${sc('test')?stat('Debietmeter testleiding',`DN${R.fm[0]}`,'',`${u(R.vfm)} m/s bij ${fx(R.Q150,0)} m³/h`):''}${stat('Beproevingsdruk',fx(R.ptest,1),'bar','2 uur, zonder drukverlies')}
+  ${D&&sc('cool')?stat('Koelwater per diesel',fx(R.cool,0),'l/min','ca. 1 l/min per kW motorvermogen'):''}${D&&sc('fuel')?stat('Brandstoftank per diesel',fx(R.fuel,0),'l',R.en?'vollast × uren + 10 %':'5,07 l/kW + 10 % (1 gal/hp)'):''}${R.vent?stat('Luchtaanvoer',fx(R.Vin,0),'m³/h',`alle diesels draaiend · rooster ≥ ${fx(R.Ain,2)} m² vrij`):''}
+  ${R.heat?stat('Ruimteverwarming',fx(R.Pheat,1),'kW',`${R.nheat} × ${fx(R.hu,0)} kW · ${esc(R.W[0])}`):''}${sc('elec')?stat('Aansluitwaarde hoofdverdeler',fx(R.Pmdp,1),'kW',`ca. ${fx(R.Imdp,0)} A per fase bij 3 × 400 V`):''}${R.nE?stat('Elektromotor brandpomp',fx(R.motor,1),'kW','aparte voeding, niet via hoofdverdeler'):''}</div>
+  ${sc('layout')?`<h3 style="margin-top:16px">Indeling (schematisch)</h3><div class="fig" id="ch-room"></div><p class="hint">Sets op een rij langs de lengte met ${fx(R.gap,1)} m vrije ruimte rondom. Nodig ${fx(R.needL,1)} × ${fx(R.needB,1)} m, beschikbaar ${fx(R.L,1)} × ${fx(R.B,1)} m${R.okL&&R.okB?`; ${fx(R.spare,1)} m over voor hoofdverdeler, alarmpaneel, jockeypomp en testleiding.`:'. <b class="bad">Past niet: vergroot de ruimte of zet de sets anders.</b>'}</p>`:''}
   <h3 style="margin-top:16px">Drukinstellingen</h3><div class="scroll"><table><thead><tr><th>Instelling</th><th>Druk (bar)</th></tr></thead><tbody>${R.st.map(x=>`<tr><td>${esc(x[0])}</td><td>${fx(x[1],2)}</td></tr>`).join('')}</tbody></table></div>
-  <p class="hint">${R.en?'NEN-EN 12845: eerste pomp start bij ≥ 0,8 × de afsluitdruk P, de tweede bij ≥ 0,6 × P. Jockey ca. 0,5 bar onder P.':'NFPA 20 (annex): jockey stopt bij afsluitdruk + min. statische toeloopdruk, start 0,7 bar (10 psi) lager; elke brandpomp start 0,35 bar (5 psi) onder de vorige.'} De hoofdpomp start bij een hogere druk dan de reservepomp. Een brandpomp stopt alleen handmatig. Jockeypomp ca. ${fx(R.Qj,1)} m³/h (± 1 % van nominaal; toets aan de toelaatbare lekkage).</p>
-  ${D?`<h3 style="margin-top:16px">Diesel: ventilatie</h3><div class="scroll"><table><thead><tr><th>Per draaiende diesel</th><th>Waarde</th></tr></thead><tbody><tr><td>Verbrandingslucht</td><td>${fx(R.Vc,0)} m³/h</td></tr><tr><td>Warmte naar ruimte</td><td>${fx(R.Qrad,1)} kW</td></tr><tr><td>Koellucht bij ΔT ${fx(num(R.d.dT)||10,0)} K</td><td>${fx(R.Vk,0)} m³/h</td></tr><tr><td>Vrije doorlaat inlaat / uitlaat bij ${fx(R.vL,1)} m/s</td><td>${fx(R.Ain/D,2)} / ${fx(R.Aout/D,2)} m²</td></tr></tbody></table></div><p class="hint">Brandstofalarm “niveau laag” bij ${R.fuelAl} % (NFPA en FM 66 %, NEN-EN 12845 75 %, CEA 50 %). Motorkoeling via warmtewisselaar met water uit de pomppers; de doorstroming beschermt de pomp ook tegen opwarmen bij nuldebiet.</p>`:''}`},
- crit(R){const rows=[['Snelheid zuigleiding',R.en?`≤ ${fx(R.vsMax,1)} m/s bij nominaal debiet`:'≤ 4,57 m/s bij 150 %',`${fx(R.vs,2)} m/s`,R.vs<=R.vsMax+1e-9,R.en?'en12845_zuig':'nfpa20_zuig'],
-  ['Snelheid persleiding bij 150 %',`≤ ${fx(R.vp,1)} m/s (richtwaarde)`,`${fx(R.vd,2)} m/s`,R.vd<=R.vp+1e-9,'pers_rw'],
-  ['Snelheid door afsluiters',R.en?'≤ 6 m/s':'≤ 6 m/s (richtwaarde)',`${fx(Math.max(R.vd,R.vs),2)} m/s`,Math.max(R.vd,R.vs)<=6,R.en?'en12845_v':'pers_rw']];
+  <p class="hint">${R.en?'NEN-EN 12845: eerste pomp start bij ≥ 0,8 × de afsluitdruk P, de tweede bij ≥ 0,6 × P.':'NFPA 20 (annex): jockey stopt bij afsluitdruk + min. statische toeloopdruk, start 0,7 bar (10 psi) lager; elke brandpomp start 0,35 bar (5 psi) onder de vorige.'} Een brandpomp stopt alleen handmatig.${sc('jockey')?` Jockeypomp ca. ${fx(R.Qj,1)} m³/h (± 1 % van nominaal; toets aan de toelaatbare lekkage).`:''}</p>
+  ${R.vent?`<h3 style="margin-top:16px">Diesel: ventilatie</h3><div class="scroll"><table><thead><tr><th>Per draaiende diesel</th><th>Waarde</th></tr></thead><tbody><tr><td>Verbrandingslucht</td><td>${fx(R.Vc,0)} m³/h</td></tr><tr><td>Warmte naar ruimte</td><td>${fx(R.Qrad,1)} kW</td></tr><tr><td>Koellucht bij ΔT ${fx(R.dT,0)} K</td><td>${fx(R.Vk,0)} m³/h</td></tr><tr><td>Vrije doorlaat inlaat / uitlaat bij ${fx(R.vL,1)} m/s</td><td>${fx(R.Ain/D,2)} / ${fx(R.Aout/D,2)} m²</td></tr></tbody></table></div>`:''}
+  ${D&&sc('fuel')?`<p class="hint">Brandstofalarm “niveau laag” bij ${R.fuelAl} % (NFPA en FM 66 %, NEN-EN 12845 75 %, CEA 50 %).</p>`:''}
+  ${RSCOPE.some(([k])=>!sc(k))?`<p class="note">Buiten de scope: ${RSCOPE.filter(([k])=>!sc(k)).map(x=>x[1].toLowerCase()).join(', ')}.</p>`:''}`},
+ crit(R){const sc=R.sc,rows=[];
+  if(sc('pipe')){rows.push(['Snelheid zuigleiding',R.en?`≤ ${fx(R.vsMax,1)} m/s bij nominaal debiet`:'≤ 4,57 m/s bij 150 %',`${fx(R.vs,2)} m/s`,R.vs<=R.vsMax+1e-9,R.en?'en12845_zuig':'nfpa20_zuig'],
+   ['Zuigleiding ≥ zuigflens pomp',`≥ DN${fx(R.dns,0)}`,`DN${R.suc[0]}`,Number.isFinite(R.dns)?R.suc[0]>=R.dns:null,'room_flange'],
+   ['Snelheid persleiding bij 150 %',`≤ ${fx(R.vp,1)} m/s (richtwaarde)`,`${fx(R.vd,2)} m/s`,R.vd<=R.vp+1e-9,'pers_rw'],
+   ['Persleiding ≥ persflens pomp',`≥ DN${fx(R.dnp,0)}`,`DN${R.dis[0]}`,Number.isFinite(R.dnp)?R.dis[0]>=R.dnp:null,'room_flange'],
+   ['Snelheid door afsluiters','≤ 6 m/s',`${fx(Math.max(R.vd,R.vs),2)} m/s`,Math.max(R.vd,R.vs)<=6,R.en?'en12845_v':'pers_rw'])}
   if(!R.en)rows.push(['Afsluitdruk (churn)','≤ 140 % van nominaal',`${fx(R.churnPct,0)} %`,R.okChurn,'nfpa20_62']);
-  if(R.nD)rows.push(['Dieselvermogen na derating','≥ max. asvermogen pomp',`${fx(R.Pe,0)} ≥ ${fx(R.Pp,0)} kW`,R.okDiesel,'room_diesel']);
-  rows.push(['Ruimte voor de sets','vrije ruimte rondom',`${fx(R.needL,1)} × ${fx(R.needB,1)} m nodig`,R.okL&&R.okB,'room_gap']);
+  if(R.nD)rows.push(['Dieselvermogen bij pomptoerental','≥ max. asvermogen pomp',`${fx(R.Pe,0)} ≥ ${fx(R.Pp,0)} kW`,R.okDiesel,'room_diesel']);
+  if(R.nE)rows.push(['Vermogen elektromotor','≥ max. asvermogen pomp',`${fx(R.motor,1)} ≥ ${fx(R.Pp,0)} kW`,R.okMotor,'room_diesel']);
+  if(sc('layout'))rows.push(['Ruimte voor de sets','vrije ruimte rondom',`${fx(R.needL,1)} × ${fx(R.needB,1)} m nodig`,R.okL&&R.okB,'room_gap']);
   rows.push(['Beproeving leidingwerk',R.en?'≥ 15 bar of 1,5 × max. druk, 2 uur':'≥ 13,8 bar of max. druk + 3,4 bar, 2 uur',`${fx(R.ptest,1)} bar`,null,R.en?'room_test_en':'room_test_nfpa']);
   return critTable(rows)},
- view(c){return sec('Uitgangspunten',flds(c,this.F.slice(0,4)))+sec('Pomp en hydrauliek',flds(c,this.F.slice(4,11)))+(isRD(c)?sec('Diesel',flds(c,this.F.slice(11,17))):'')+sec('Leidingen en ruimte',flds(c,this.F.slice(17,24)))+sec('Klimaat en elektra',flds(c,this.F.slice(24)))+'<p class="note">Achtergrond bij elke keuze: <a href="#gids">Pompkamer-gids</a>.</p><div id="res"></div>'},
- tables(R){const B=this.bom(R),S=this.sigs(R);
-  return `<h3 style="margin-top:16px">Stuklijst hoofdcomponenten</h3><div class="scroll"><table class="kt"><thead><tr><th>Groep</th><th>Onderdeel</th><th>Aantal</th><th>Maat / kenmerk</th><th>Voorbeeld merk/type</th><th>Opmerking</th></tr></thead><tbody>${B.map(r=>`<tr>${r.map(x=>`<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">Merken zijn voorbeelden van gangbare, gelistede producten; kies gelijkwaardig volgens de eisen van de verzekeraar.</p>
-  <h3 style="margin-top:16px">Meldingen naar alarmpaneel (${S.length})</h3><div class="scroll"><table class="kt"><thead><tr><th>Nr.</th><th>Melding</th><th>Bron</th><th>Soort</th></tr></thead><tbody>${S.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div><p class="hint">Potentiaalvrije contacten. Een brandpomp geeft bij storing alleen alarm en stopt nooit uit zichzelf (behalve overtoeren bij diesel), dus elke melding moet direct bij een bevoegd persoon aankomen.</p>`},
- update(el,c){const R=this.compute(c);$('#res',el).innerHTML=sec('Resultaat',this.body(R)+this.crit(R)+this.tables(R));mount($('#ch-room',el),this.plan(R),0)},
- report(c){const R=this.compute(c);return `<div><h4>Invoer</h4>${inputsKV(c,this.F)}<div class="blk">${this.body(R).replace(/<h3 style="margin-top:16px">Indeling \(schematisch\)<\/h3><div class="fig" id="ch-room"><\/div>/,`<h3>Indeling (schematisch)</h3><div class="fig">${roomPlan(R,680)}</div>`)}</div><div class="blk">${this.crit(R)}</div>${this.tables(R)}</div>`}};
+ linkSec(c){const p=CUR&&CUR.p;if(!p)return sec('Koppelen met andere modules','<p class="hint" style="margin:0">Koppelen kan binnen een project. Verplaats deze berekening naar een project (rechtsboven) om waarden uit Pompcurve, Aandrijving, Motorset, Skid en Elektra over te nemen.</p>');
+  const d=c.data,lk=d.lk||{};
+  return sec('Koppelen met andere modules',`<div class="grid">${Object.entries(RLINK).map(([t,L])=>{const list=p.calcs.filter(x=>x.type===t);return `<div class="fl"><label>${esc(L.t)}</label><select data-f="lk.${t}" data-rr aria-label="${esc(L.t)}"><option value="">${list.length?'niet koppelen':'geen in dit project'}</option>${list.map(x=>`<option value="${x.id}"${lk[t]===x.id?' selected':''}>${esc(x.title)}</option>`).join('')}</select>${list.length?'':`<small><button class="sm" data-new="${t}" type="button">+ ${esc(MOD[t].short)} aanmaken</button></small>`}</div>`}).join('')}</div>
+  <p class="hint">Pompcurve levert debiet, druk, toerental, afsluitdruk en asvermogen; Aandrijving of Motorset het motorvermogen; Skid de afmetingen van de set. Gekoppelde velden zijn blauw en rekenen automatisch mee. Met Elektra kun je de verbruikers en meldingen hieronder overnemen.</p>`)},
+ scopeSec(c){return sec('Scope: wat valt binnen dit ontwerp?',`<div class="scope">${RSCOPE.map(([k,l])=>`<label><input type="checkbox" data-scope="${k}"${inS(c,k)?' checked':''}> ${esc(l)}</label>`).join('')}</div><p class="hint">Vink uit wat door anderen wordt geleverd of buiten de opdracht valt. Invoer, berekening, stuklijst en meldingen passen zich aan.</p>`)},
+ listSec(c,key,title,cols,gen){const own=Array.isArray(c.data[key]);
+  return sec(title,own?rowsT(c,key,cols)+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sm" data-roomgen="${key}">Opnieuw vullen vanuit het ontwerp</button><button class="sm" data-roomauto="${key}">Terug naar automatisch</button></div><p class="hint">Eigen lijst: wordt niet meer automatisch bijgewerkt bij wijzigingen in het ontwerp.</p>`
+   :`<div id="room-${key}"></div><div style="margin-top:8px"><button class="sm" data-roomgen="${key}">Lijst aanpassen</button></div><p class="hint">Automatisch uit het ontwerp. Kies “Lijst aanpassen” om regels te wijzigen, toe te voegen of te verwijderen.</p>`)},
+ roTable(rows,cols){return `<div class="scroll"><table class="kt"><thead><tr>${cols.map(x=>`<th>${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(x=>`<td>${esc(String(r[x[0]]??''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`},
+ view(c){roomHooks(c);const p=CUR&&CUR.p,el=p&&c.data.lk&&p.calcs.find(x=>x.id===c.data.lk.elec);
+  return this.linkSec(c)+this.scopeSec(c)+this.G.map(([t,keys])=>{const F=this.F.filter(f=>keys.includes(f[0])&&!(f[3]&&f[3].show&&!f[3].show(c)));return F.length?sec(t,flds(c,F)):''}).join('')
+   +'<p class="note">Achtergrond bij elke keuze: <a href="#gids">Pompkamer-gids</a>. De i-knop bij een veld zegt waar je het gegeven vindt.</p><div id="res"></div>'
+   +this.listSec(c,'bom','Stuklijst hoofdcomponenten',this.SC)
+   +(inS(c,'sig')?this.listSec(c,'sig','Meldingen naar alarmpaneel',this.MC):'')
+   +(el?sec('Overnemen in Elektra',`<p style="margin-top:0">Zet de verbruikers van de hoofdverdeler en de meldingen met “doormelden: ja” in <a href="#c-${el.id}">${esc(el.title)}</a>. Eerder overgenomen regels worden vervangen; eigen regels in Elektra blijven staan.</p><button class="pri" data-roomelec="${el.id}">Overnemen in Elektra</button>`):'')},
+ update(el,c){const R=this.compute(c);$('#res',el).innerHTML=sec('Resultaat',this.body(R)+this.crit(R));if(R.sc('layout'))mount($('#ch-room',el),this.plan(R),0);
+  const b=$('#room-bom',el);if(b)b.innerHTML=this.roTable(this.genBom(R),this.SC);const s=$('#room-sig',el);if(s)s.innerHTML=this.roTable(this.genSig(R),this.MC)},
+ toElec(c,eid){const f=findCalc(eid);if(!f||f.c.type!=='elec')return;const R=this.compute(c),d=f.c.data;
+  d.loads=(d.loads||[]).filter(x=>!x.room).concat(R.loads.map(([n,P,ph])=>({n,cat:/verwarming|tracing/i.test(n)?'Verwarming':/verlichting/i.test(n)?'Verlichting':/jockey/i.test(n)?'Motor':/controller/i.test(n)?'Lader':'Overig',P:Math.round(P*100)/100,ph:String(ph),cos:/jockey/i.test(n)?.85:1,eta:/jockey/i.test(n)?.86:1,g:1,start:/jockey/i.test(n)?'DOL':'-',pm:'nee',feed:/controller|verwarming/i.test(n)?'veiligheid':'normaal',L:15,meth:'C',ins:'XLPE',k:.8,room:1})));
+  const cat={alarm:'Storing',storing:'Storing',status:'Bewaking',bewaking:'Uitgeschakeld'};
+  d.sig=(d.sig||[]).filter(x=>!x.room).concat(this.sigs(c,R).filter(s=>s.on!=='nee').map(s=>({n:s.n,cat:cat[s.t]||'Storing',ct:s.ct==='NC'?'NC':'NO',src:'Extern (BMI)',on:'ja',room:1})));
+  d._links=Object.fromEntries(Object.entries(d._links||{}).filter(([k])=>!k.startsWith('loads.')&&!k.startsWith('sig.')));
+  f.c.updated=Date.now();if(f.p)f.p.updated=Date.now();save();toast(`Overgenomen in ${f.c.title}: ${R.loads.length} verbruikers en meldingen.`)},
+ report(c){const R=this.compute(c);const B=this.bom(c,R),S=R.sc('sig')?this.sigs(c,R):[];
+  return `<div><h4>Invoer</h4>${inputsKV(c,this.F)}<div class="blk">${this.body(R).replace(/<div class="fig" id="ch-room"><\/div>/,`<div class="fig">${roomPlan(R,680)}</div>`)}</div><div class="blk">${this.crit(R)}</div><h4>Stuklijst</h4>${this.roTable(B,this.SC)}${S.length?`<h4>Meldingen</h4>${this.roTable(S.filter(s=>s.on!=='nee'),this.MC)}`:''}</div>`}};
 function roomPlan(R,W){const pad=34,sc=Math.min((W-2*pad)/R.L,240/R.B),H=Math.round(R.B*sc+2*pad+24),X=x=>pad+x*sc,Y=y=>pad+y*sc,hid='h'+uid();
  let s=hatch(hid)+`<rect x="${X(0)-5}" y="${Y(0)-5}" width="${R.L*sc+10}" height="${R.B*sc+10}" fill="var(--line)"/><rect x="${X(0)}" y="${Y(0)}" width="${R.L*sc}" height="${R.B*sc}" fill="var(--bg)"/>`;
- const y0=R.gap,box=(x,y,w,h,t,f='var(--bg2)',st='var(--mut)')=>`<rect x="${X(x)}" y="${Y(y)}" width="${w*sc}" height="${h*sc}" fill="${f}" stroke="${st}" rx="2"/>`+(t?`<text x="${X(x+w/2)}" y="${Y(y+h/2)+4}" text-anchor="middle" class="lb">${t}</text>`:'');
+ const box=(x,y,w,h,t,f='var(--bg2)',st='var(--mut)')=>`<rect x="${X(x)}" y="${Y(y)}" width="${w*sc}" height="${h*sc}" fill="${f}" stroke="${st}" rx="2"/>`+(t?`<text x="${X(x+w/2)}" y="${Y(y+h/2)+4}" text-anchor="middle" class="lb">${t}</text>`:'');
  R.S.forEach((t,i)=>{const x=R.gap+i*(R.Ls+R.gap),y=R.B-R.gap-R.Bs;
   s+=`<rect x="${X(x-R.gap/2)}" y="${Y(y-R.gap/2)}" width="${(R.Ls+R.gap)*sc}" height="${(R.Bs+R.gap)*sc}" fill="none" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
   s+=box(x,y,R.Ls*.55,R.Bs,t==='D'?`Diesel ${i+1}`:`Motor ${i+1}`,t==='D'?'light-dark(#fde9c4,#3d2f12)':'light-dark(#dbe9fb,#16263d)')+box(x+R.Ls*.6,y+R.Bs*.15,R.Ls*.4,R.Bs*.7,`Pomp`,'light-dark(#d9f2e3,#123222)');
   s+=box(x+R.Ls*.1,.05,.8,.25,'C'+(i+1),'var(--bg)');
-  if(t==='D'){s+=`<rect x="${X(x+.1)}" y="${Y(R.B)-3}" width="${.8*sc}" height="6" fill="var(--s1)"/><text x="${X(x+.5)}" y="${Y(R.B)+18}" text-anchor="middle" class="tk">rooster in</text><rect x="${X(x+R.Ls*.2)}" y="${Y(0)-3}" width="${.8*sc}" height="6" fill="var(--bad)"/><text x="${X(x+R.Ls*.2+.4)}" y="${Y(0)-9}" text-anchor="middle" class="tk">rooster uit</text>`}});
- const xr=R.n*(R.Ls+R.gap)+R.gap;if(R.L-xr>.6){const w=R.L-xr;s+=box(xr+.05,.05,Math.min(.8,w-.1),.25,'HV','var(--bg)')+box(xr+.05,.4,Math.min(.6,w-.1),.2,'AP','var(--bg)')+box(xr+.1,R.B/2-.25,.5,.5,'JP','light-dark(#d9f2e3,#123222)');
-  s+=`<line x1="${X(xr)}" y1="${Y(R.B-.25)}" x2="${X(R.L-.15)}" y2="${Y(R.B-.25)}" stroke="var(--s1)" stroke-width="3"/><circle cx="${X(xr+w/2)}" cy="${Y(R.B-.25)}" r="6" fill="var(--bg)" stroke="var(--s1)" stroke-width="2"/><text x="${X(xr+w/2)}" y="${Y(R.B-.25)-10}" text-anchor="middle" class="tk">testleiding + FM</text>`;
+  if(t==='D'&&R.vent){s+=`<rect x="${X(x+.1)}" y="${Y(R.B)-3}" width="${.8*sc}" height="6" fill="var(--s1)"/><text x="${X(x+.5)}" y="${Y(R.B)+18}" text-anchor="middle" class="tk">rooster in</text><rect x="${X(x+R.Ls*.2)}" y="${Y(0)-3}" width="${.8*sc}" height="6" fill="var(--bad)"/><text x="${X(x+R.Ls*.2+.4)}" y="${Y(0)-9}" text-anchor="middle" class="tk">rooster uit</text>`}});
+ const xr=R.n*(R.Ls+R.gap)+R.gap;if(R.L-xr>.6){const w=R.L-xr;if(R.sc('elec'))s+=box(xr+.05,.05,Math.min(.8,w-.1),.25,'HV','var(--bg)');if(R.sc('sig'))s+=box(xr+.05,.4,Math.min(.6,w-.1),.2,'AP','var(--bg)');if(R.sc('jockey'))s+=box(xr+.1,R.B/2-.25,.5,.5,'JP','light-dark(#d9f2e3,#123222)');
+  if(R.sc('test'))s+=`<line x1="${X(xr)}" y1="${Y(R.B-.25)}" x2="${X(R.L-.15)}" y2="${Y(R.B-.25)}" stroke="var(--s1)" stroke-width="3"/><circle cx="${X(xr+w/2)}" cy="${Y(R.B-.25)}" r="6" fill="var(--bg)" stroke="var(--s1)" stroke-width="2"/><text x="${X(xr+w/2)}" y="${Y(R.B-.25)-10}" text-anchor="middle" class="tk">testleiding + FM</text>`;
   s+=`<rect x="${X(R.L)-3}" y="${Y(R.B/2-.45)}" width="6" height="${.9*sc}" fill="var(--yel)"/><text x="${X(R.L)-8}" y="${Y(R.B/2+.6)}" text-anchor="end" class="tk">deur</text>`}
  s+=`<text x="${X(R.L/2)}" y="${H-6}" text-anchor="middle" class="tk">${fx(R.L,2)} m × ${fx(R.B,2)} m · C = controller · HV = hoofdverdeler · AP = alarmpaneel · JP = jockeypomp</text>`;
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schematische indeling pompkamer">${s}</svg>`}
@@ -1287,7 +1333,7 @@ const TYPES=['room','set','pump','drive','skid','pipe','frame','elec','comp'];
 /* ================= voorbeeldproject ================= */
 function sampleProject(coId){const t=Date.now(),mk=(type,title)=>({id:uid(),type,title,data:MOD[type].defaults(),created:t,updated:t});
  const p=mk('pump','Pompcurve brandbluspomp'),d=mk('drive','Dieselmotor – koppel'),s=mk('skid','Skid pompset – ankers'),q=mk('pipe','Persleiding DN250'),f=mk('frame','Containerframe – oplegkrachten'),e=mk('elec','Elektra pompkamer'),mx=mk('comp','Materialen en omgeving'),rm=mk('room','Pompkamer 2 × diesel');
- q.data.app='brand'; d.data._links={Ppump:`${p.id}:Pmax`};s.data._links={T:`${d.id}:Tm`};q.data._links={Q:`${p.id}:Q150`};f.data._links={'obj.0.m':`${s.id}:M`};rm.data._links={Q:`${p.id}:Q`,p:`${p.id}:H`,Pp:`${p.id}:Pmax`,pchurn:`${p.id}:Hchurn`,Pe:`${d.id}:Pd`};Object.assign(rm.data,{L:14,B:5,H:3.5,Ls:4.4,Bs:1.6});
+ q.data.app='brand'; d.data._links={Ppump:`${p.id}:Pmax`};s.data._links={T:`${d.id}:Tm`};q.data._links={Q:`${p.id}:Q150`};f.data._links={'obj.0.m':`${s.id}:M`};rm.data.lk={pump:p.id,drive:d.id,skid:s.id,elec:e.id};Object.assign(rm.data,{L:14,B:5,H:3.5,Ls:4.4,Bs:1.6});
  return {id:uid(),sample:true,name:'Voorbeeld – pompkamer in container',nr:'VB-001',klant:'Voorbeeldklant',loc:'',desc:'Voorbeeldproject: de berekeningen zijn aan elkaar gekoppeld (pompvermogen → motor, motorkoppel → skid, 150 %-debiet → leiding, skidmassa → frame).',company:coId,engineer:'',created:t,updated:t,calcs:[rm,p,d,s,q,f,e,mx]}}
 
 /* ================= TOELICHTING & BEGRIPPEN ================= */
@@ -1729,7 +1775,9 @@ const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 const TOKKEY='etk-sync-token';
 const getTok=()=>{try{return localStorage.getItem(TOKKEY)||''}catch(e){return ''}};
 const setTok=t=>{try{t?localStorage.setItem(TOKKEY,t):localStorage.removeItem(TOKKEY)}catch(e){}};
-const syncCfg=()=>DB.settings.sync||(DB.settings.sync={owner:'',repo:'',branch:'main',dir:'engineering-toolkit',auto:false});
+const SYNCDIR='Engineering-toolkit';
+const syncCfg=()=>{const c=DB.settings.sync||(DB.settings.sync={owner:'',repo:'',branch:'main',dir:SYNCDIR,auto:false,v2:true});if(!c.v2){c.v2=true;if(!c.dir||c.dir==='engineering-toolkit')c.dir=SYNCDIR;DB.syncState={}}return c};
+const projRel=id=>`project-${id}.md`,projRe=/^project-(\w+)\.md$/;
 const hsh=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
 const b64u=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
 let SYNCING=false,syncT=null;
@@ -1752,13 +1800,13 @@ const projMd=p=>mdWrap('project',p.name||'Project',[['Projectnummer',p.nr||'—'
 async function syncNow(quiet){const c=syncCfg(),log=[],L=t=>{log.push(t);STATE.syncLog=log.join('\n');const e=$('#synclog');if(e)e.textContent=STATE.syncLog};
  if(SYNCING)return;if(!c.owner||!c.repo||!getTok()){if(!quiet)toast('Vul eerst eigenaar, repository en token in.');return}
  SYNCING=true;const st=$('#syncst');if(st)st.textContent='Bezig…';const S=DB.syncState||(DB.syncState={}),tomb=new Set(DB.tomb||[]);let changed=false,n={up:0,down:0,del:0,conf:0};
- try{const root=await ghList(''),pdir=await ghList('projecten'),rsha=new Map([...root,...pdir].filter(x=>x.type==='file').map(x=>[x.path,x.sha]));
+ try{const root=await ghList(''),rsha=new Map(root.filter(x=>x.type==='file').map(x=>[x.path,x.sha]));
   const rec=(path,sha,h)=>{S[path]={sha,h}};
   /* projecten */
-  const ids=new Set([...DB.projects.map(p=>p.id),...pdir.filter(x=>/\.md$/.test(x.name)).map(x=>x.name.replace(/\.md$/,''))]);
-  for(const id of ids){const path=cpath(`projecten/${id}.md`),loc=DB.projects.find(p=>p.id===id),rs=rsha.get(path),r=S[path];
+  const ids=new Set([...DB.projects.map(p=>p.id),...root.filter(x=>x.type==='file'&&projRe.test(x.name)).map(x=>x.name.match(projRe)[1])]);
+  for(const id of ids){const path=cpath(projRel(id)),loc=DB.projects.find(p=>p.id===id),rs=rsha.get(path),r=S[path];
    if(!loc){if(!rs)continue;if(tomb.has(id)){if(!r||r.sha===rs){await ghDel(path,rs,`Project verwijderd`);delete S[path];tomb.delete(id);n.del++;L('↑ verwijderd: '+id);continue}tomb.delete(id)}
-    const obj=mdData(await ghGet(path));DB.projects.push(obj);rec(path,rs,hsh(JSON.stringify(obj)));changed=true;n.down++;L('↓ nieuw: '+(obj.name||id));continue}
+    let obj;try{obj=mdData(await ghGet(path))}catch(e){L('· overgeslagen (geen toolkitbestand): '+path);continue}if(!obj||!Array.isArray(obj.calcs)){L('· overgeslagen (geen toolkitbestand): '+path);continue}DB.projects.push(obj);rec(path,rs,hsh(JSON.stringify(obj)));changed=true;n.down++;L('↓ nieuw: '+(obj.name||id));continue}
    const h=hsh(JSON.stringify(loc));
    if(!rs){if(r&&r.h===h){DB.projects=DB.projects.filter(p=>p!==loc);delete S[path];changed=true;n.del++;L('↓ elders verwijderd: '+loc.name);continue}
     const sha=await ghPut(path,projMd(loc),null,`Project ${loc.name}`);rec(path,sha,h);n.up++;L('↑ '+loc.name);continue}
@@ -1784,13 +1832,13 @@ async function syncNow(quiet){const c=syncCfg(),log=[],L=t=>{log.push(t);STATE.s
 async function syncTest(){const c=syncCfg(),st=$('#syncst');try{const j=await gh('');const ok=j.permissions&&j.permissions.push;st.textContent=`Verbonden met ${j.full_name} (${j.private?'privé':'openbaar'})${ok?', schrijfrechten aanwezig.':', maar zonder schrijfrechten.'}${j.private?'':' Let op: in een openbare repository is alles voor iedereen leesbaar.'}`}catch(e){st.textContent='Verbinding mislukt: '+e.message}}
 function pSync(){tabs('sync');const c=syncCfg(),tok=getTok();
  app.innerHTML=`<div class="head"><div><h1>Synchroniseren</h1><p class="hint" style="margin:0">Bewaar projecten, bedrijven en bibliotheek in een eigen GitHub-repository, zodat ze op meerdere apparaten of door een team te gebruiken zijn.</p></div></div>
- ${sec('Instellingen',`<div class="grid"><div class="fl"><label>Eigenaar (gebruiker of organisatie)</label><input id="sy-owner" value="${esc(c.owner)}" autocomplete="off" placeholder="bijv. mijn-organisatie"></div><div class="fl"><label>Repository</label><input id="sy-repo" value="${esc(c.repo)}" autocomplete="off" placeholder="bijv. engineering-data"></div><div class="fl"><label>Branch</label><input id="sy-branch" value="${esc(c.branch||'main')}"></div><div class="fl"><label>Map in de repository</label><input id="sy-dir" value="${esc(c.dir||'')}" placeholder="leeg = hoofdmap"></div><div class="fl" style="grid-column:1/-1"><label>Persoonlijk toegangstoken</label><input id="sy-tok" type="password" autocomplete="off" value="${esc(tok)}" placeholder="github_pat_…"><small class="hint">Alleen bewaard in deze browser, niet in back-ups en niet in de repository.</small></div></div>
+ ${sec('Instellingen',`<div class="grid"><div class="fl"><label>Eigenaar (gebruiker of organisatie)</label><input id="sy-owner" value="${esc(c.owner)}" autocomplete="off" placeholder="bijv. mijn-organisatie"></div><div class="fl"><label>Repository</label><input id="sy-repo" value="${esc(c.repo)}" autocomplete="off" placeholder="bijv. engineering-data"></div><div class="fl"><label>Branch</label><input id="sy-branch" value="${esc(c.branch||'main')}"></div><div class="fl"><label>Map in de repository</label><input id="sy-dir" value="${esc(c.dir||'')}" placeholder="Engineering-toolkit"></div><div class="fl" style="grid-column:1/-1"><label>Persoonlijk toegangstoken</label><input id="sy-tok" type="password" autocomplete="off" value="${esc(tok)}" placeholder="github_pat_…"><small class="hint">Alleen bewaard in deze browser, niet in back-ups en niet in de repository.</small></div></div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="sy-auto" ${c.auto?'checked':''} style="width:auto"> Automatisch synchroniseren bij openen en één minuut na een wijziging</label>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button data-sync="save">Opslaan</button><button data-sync="test">Verbinding testen</button><button class="pri" data-sync="now">Nu synchroniseren</button><button data-sync="forget">Token wissen</button></div>
   <p class="note" id="syncst" style="margin-top:12px">${c.last?'Laatste synchronisatie: '+new Date(c.last).toLocaleString('nl-NL'):'Nog niet gesynchroniseerd.'}</p><pre id="synclog" style="white-space:pre-wrap;font-size:13px;margin:8px 0 0;color:var(--mut)">${esc(STATE.syncLog||'')}</pre>`)}
  ${sec('Zo stel je het in',`<ol style="padding-left:20px;line-height:1.6;margin:0"><li>Maak op GitHub een <b>privé</b>-repository aan voor de gegevens. Gebruik een aparte repository, los van de repository waarin de toolkit zelf staat.</li><li>Maak een <i>fine-grained personal access token</i> met toegang tot alleen die repository en de rechten <b>Contents: Read and write</b> (en Metadata: Read). Kies een vervaldatum.</li><li>Vul eigenaar, repository en token hierboven in, test de verbinding en synchroniseer.</li><li>Teamgebruik: iedereen gebruikt dezelfde repository met een eigen token.</li></ol>`)}
- ${sec('Wat er gebeurt',`<ul class="adv"><li><b>Wat</b>Projecten (één Markdown-bestand per project in <code>projecten/</code>), <code>bedrijven.md</code> inclusief logo’s en <code>bibliotheek.md</code>. Snelle berekeningen blijven lokaal.</li><li><b>Formaat</b>Elk bestand heeft een leesbare kop met de belangrijkste gegevens en een json-blok met de volledige inhoud.</li><li><b>Wijzigingen</b>Alleen wat sinds de vorige synchronisatie is gewijzigd wordt verstuurd of opgehaald.</li><li><b>Conflicten</b>Is een project zowel hier als elders gewijzigd, dan wint de laatst gewijzigde versie. Bij bedrijven en bibliotheek wordt gevraagd welke versie je wilt houden.</li><li><b>Verwijderen</b>Een hier verwijderd project wordt bij de volgende synchronisatie ook uit de repository verwijderd, en omgekeerd.</li><li><b>Geschiedenis</b>Elke synchronisatie is een commit; oudere versies zijn in GitHub terug te vinden.</li></ul>`)}`}
-function syncSave(){const c=syncCfg(),v=id=>($('#'+id).value||'').trim();c.owner=v('sy-owner').replace(/^https?:\/\/github\.com\//,'').split('/')[0];c.repo=v('sy-repo').replace(/\.git$/,'');c.branch=v('sy-branch')||'main';c.dir=v('sy-dir').replace(/^\/+|\/+$/g,'');c.auto=$('#sy-auto').checked;setTok(v('sy-tok'));save()}
+ ${sec('Wat er gebeurt',`<ul class="adv"><li><b>Waar</b>Alles in één eigen map, standaard <code>Engineering-toolkit/</code>, zodat het niet botst met mappen die al in de repository staan. Andere bestanden in de repository worden niet gelezen of gewijzigd.</li><li><b>Wat</b>Projecten (één Markdown-bestand per project, <code>project-…md</code>), <code>bedrijven.md</code> inclusief logo’s en <code>bibliotheek.md</code>. Snelle berekeningen blijven lokaal.</li><li><b>Formaat</b>Elk bestand heeft een leesbare kop met de belangrijkste gegevens en een json-blok met de volledige inhoud.</li><li><b>Wijzigingen</b>Alleen wat sinds de vorige synchronisatie is gewijzigd wordt verstuurd of opgehaald.</li><li><b>Conflicten</b>Is een project zowel hier als elders gewijzigd, dan wint de laatst gewijzigde versie. Bij bedrijven en bibliotheek wordt gevraagd welke versie je wilt houden.</li><li><b>Verwijderen</b>Een hier verwijderd project wordt bij de volgende synchronisatie ook uit de repository verwijderd, en omgekeerd.</li><li><b>Geschiedenis</b>Elke synchronisatie is een commit; oudere versies zijn in GitHub terug te vinden.</li></ul>`)}`}
+function syncSave(){const c=syncCfg(),v=id=>($('#'+id).value||'').trim();c.owner=v('sy-owner').replace(/^https?:\/\/github\.com\//,'').split('/')[0];c.repo=v('sy-repo').replace(/\.git$/,'');c.branch=v('sy-branch')||'main';c.dir=v('sy-dir').replace(/^\/+|\/+$/g,'')||SYNCDIR;c.auto=$('#sy-auto').checked;setTok(v('sy-tok'));save()}
 
 /* ================= UITLEG BIJ INVULVELDEN ================= */
 const I=(w,v,b)=>({w,v,b});
@@ -1952,6 +2000,47 @@ const INFO={
 'set.nmount':I('Aantal dempers; voor de last per demper.','4–8 afhankelijk van lengte.','—'),
 'set.tank':I('Inhoud van de dagtank in het frame.','Leeg = geen dagtank.','Programma van eisen (looptijd × verbruik).')};
 INFO['set.eN']=I('Naam van je eigen motorontwerp.','—','—');INFO['set.eM']=I('Massa van de motor (nat).','—','Eigen ontwerp.');
+Object.assign(INFO,{
+'room.norm':I('De norm waarop de pompkamer wordt ontworpen en getoetst.','NFPA 20/25 bij FM- of UL-eisen; NEN-EN 12845 bij een Europees sprinklerontwerp (VdS, LPCB, NEN).','Bestek of programma van eisen; de verzekeraar of certificerende instelling bepaalt de norm.'),
+'room.haz':I('Gevarenklasse van het sprinklerontwerp.','Bepaalt de brandstofvoorraad: 3 uur voor LH/OH, 6 uur voor HHP/HHS.','Sprinklerberekening of ontwerpnota van de sprinklerontwerper.'),
+'room.drv':I('Hoeveel brandpompen er zijn en hoe ze worden aangedreven.','Twee pompen (hoofd + reserve) bij hogere eisen; diesel als reserve als de netvoeding niet als betrouwbaar geldt.','Ontwerpnota sprinkler, eisen verzekeraar (bijv. “superior supply” bij EN 12845).'),
+'room.supply':I('Waar de pompen hun water vandaan halen.','Positieve toeloop uit een eigen tank heeft de voorkeur. Bij zuighoogte zijn voetklep en vulvoorziening nodig.','Watervoorzieningsplan; bij openbaar net de opgave van het waterbedrijf.'),
+'room.room':I('Hoe de pompkamer wordt gebouwd.','Prefab container: in de fabriek gebouwd en getest. Gebouwd of inpandig: de schil is vaak bouwkundig werk van anderen (zet dan “Gebouwschil” uit in de scope).','Bestek, overleg met architect of opdrachtgever.'),
+'room.pmp':I('De gekozen brandpomp uit de bibliotheek.','Kies een pomp om debiet, druk, toerental, afsluitdruk, vermogen en flensmaten over te nemen. Ontbreekt jouw pomp: voeg hem toe onder Kennis → Bibliotheek → Brandpompen.','Pompselectie van de fabrikant (curve, maatschets, datasheet).'),
+'room.Q':I('Nominaal debiet van één brandpomp.','Gelijk aan of groter dan het grootste gevraagde debiet van de sprinklerinstallatie.','Typeplaatje of datasheet van de pomp; ontwerpnota sprinkler. Koppelbaar met Pompcurve.'),
+'room.p':I('Nominale druk (opvoerhoogte) van de pomp bij nominaal debiet.','—','Typeplaatje of datasheet; testrapport van de pomp. Koppelbaar met Pompcurve.'),
+'room.n':I('Toerental van de pomp.','Bepaalt ook het beschikbare dieselvermogen (motorcurve).','Typeplaatje van pomp en motor.'),
+'room.pchurn':I('Druk die de pomp maakt bij gesloten persafsluiter.','NFPA 20: ≤ 140 % van de nominale druk. Bepaalt de drukinstellingen en de beproevingsdruk.','Pompcurve of testrapport (meetpunt 0 m³/h). Koppelbaar met Pompcurve.'),
+'room.Pp':I('Hoogste opgenomen asvermogen van de pomp over de curve.','Motorvermogen moet hier minimaal aan voldoen, na derating.','Pompcurve van de fabrikant tot 150 % debiet. Koppelbaar met Pompcurve.'),
+'room.dns':I('Nominale maat van de zuigflens van de pomp.','De zuigleiding is minimaal deze maat; is hij groter, dan komt er een excentrisch verloopstuk vóór de pomp.','Maatschets van de pomp; vaak in de typeaanduiding.'),
+'room.dnp':I('Nominale maat van de persflens van de pomp.','De persleiding is minimaal deze maat.','Maatschets van de pomp; bij een end-suction pomp meestal het eerste getal van de typeaanduiding (bv. 80-250 → DN80).'),
+'room.psmin':I('Laagste waterdruk aan de zuigzijde bij stilstand.','Waterhoogte boven de pomphartlijn bij laagste tankniveau × 0,098 bar/m; negatief bij zuighoogte.','Tankmaten en peilmaten op de tekening; meetrapport pomp (zuigdruk).'),
+'room.psmax':I('Hoogste waterdruk aan de zuigzijde bij stilstand.','Bij volle tank. Telt op bij de afsluitdruk voor de maximale systeemdruk.','Tankmaten en peilmaten op de tekening.'),
+'room.ntank':I('Aantal voorraadtanks.','Voor meldingen (niveau, temperatuur), vulleidingen en tankverwarming.','Watervoorzieningsplan.'),
+'room.engD':I('De gekozen dieselmotor uit de bibliotheek.','Het vermogen wordt gelezen bij het pomptoerental uit de motorcurve. Ontbreekt jouw motor: voeg hem toe in de bibliotheek (Motoren, toepassing “brand”).','Datasheet van de motorfabrikant (gelist vermogen per toerental).'),
+'room.Pe':I('Vermogen van de dieselmotor bij het pomptoerental, na correctie voor hoogte en temperatuur.','Minimaal het maximale asvermogen van de pomp.','Motordatasheet; koppelbaar met Aandrijving of Motorset.'),
+'room.engE':I('De gekozen elektromotor uit de bibliotheek.','—','Datasheet motorfabrikant.'),
+'room.Pm':I('Nominaal vermogen van de elektromotor van de brandpomp.','Minimaal het maximale asvermogen van de pomp; gangbaar de eerstvolgende IEC-maat.','Typeplaatje of datasheet; koppelbaar met Aandrijving of Motorset.'),
+'room.ftank':I('Uitvoering van de dagtank van de diesel.','Dubbelwandig met lekdetectie is gangbaar in Nederland (geen aparte lekbak nodig).','Eisen bevoegd gezag / PGS, opgave leverancier.'),
+'room.sfc':I('Brandstofverbruik bij vollast.','Ca. 0,25–0,28 l/kWh.','Motordatasheet (fuel consumption at rated load).'),
+'room.air':I('Benodigde verbrandingslucht per kW motorvermogen.','Ca. 4 m³/h per kW bij turbodiesels.','Motordatasheet (combustion air flow).'),
+'room.frad':I('Deel van het motorvermogen dat als warmte in de ruimte komt.','Ca. 7 % met de demper buiten, 10–12 % met de demper binnen.','Motordatasheet (heat rejection to ambient) plus de uitlaat binnen.'),
+'room.dT':I('Hoeveel warmer de ruimte mag worden dan de buitenlucht als de diesel draait.','Gangbaar 10 K; houd de ruimte onder 50 °C.','Eis van motorfabrikant of opdrachtgever.'),
+'room.vL':I('Luchtsnelheid door de vrije doorlaat van de ventilatieroosters.','Ca. 2–3 m/s; lager bij strenge geluidseisen.','Datasheet rooster (vrije doorlaat en drukverlies).'),
+'room.vp':I('Ontwerpsnelheid van de persleiding bij 150 % debiet.','Gangbaar 3–4 m/s; door afsluiters max. 6 m/s (NEN-EN 12845).','Eigen ontwerpkeuze of bestek.'),
+'room.L':I('Binnenlengte van de pompkamer.','—','Plattegrond of maatschets prefab.'),'room.B':I('Binnenbreedte van de pompkamer.','—','Plattegrond of maatschets prefab.'),'room.H':I('Binnenhoogte van de pompkamer.','Let op hijsruimte boven de sets.','Doorsnede of maatschets prefab.'),
+'room.Ls':I('Lengte van één pompset (skid of chassis).','—','Maatschets van de pompset; koppelbaar met Skid & ankers.'),'room.Bs':I('Breedte van één pompset.','—','Maatschets van de pompset; koppelbaar met Skid & ankers.'),
+'room.gap':I('Vrije ruimte rondom elke pompset.','Aanname ca. 0,9 m voor onderhoud, het openen van kappen en de werkruimte vóór een controller.','Eisen fabrikant, NEN 1010 / NFPA 70 voor werkruimte bij kasten.'),
+'room.wall':I('Opbouw van wanden en dak.','Bepaalt de U-waarde en dus het verwarmingsvermogen. Steenwol is onbrandbaar (A1); PIR isoleert beter maar is brandbaar.','Bestek, opgave bouwkundig aannemer of paneelleverancier.'),
+'room.U':I('Warmtedoorgangscoëfficiënt van wanden en dak.','Sandwichpaneel 80 mm steenwol ≈ 0,48 W/m²K.','Datasheet paneel of bouwfysische berekening.'),
+'room.Uf':I('Warmtedoorgangscoëfficiënt van de vloer.','Geïsoleerde vloer ca. 0,3; stalen bodem op poeren hoger (ca. 0,6–1).','Bestek of bouwfysische berekening.'),
+'room.Tin':I('Laagste temperatuur die in de pompkamer moet blijven.','Prefab praktijk 10 °C. NFPA 20: ≥ 4 °C, en ≥ 21 °C bij diesel zonder blokverwarming.','Norm en motorfabrikant.'),
+'room.Tout':I('Laagste temperatuur buiten of in de aangrenzende ruimte.','Nederland ca. −10 tot −15 °C buiten; bij inpandige ruimte de temperatuur van de ruimte ernaast.','NEN-EN 12831 (ontwerpbuitentemperatuur) of opgave installateur.'),
+'room.heatU':I('Vermogen per verwarmingstoestel.','Meer kleinere toestellen geven betere spreiding en redundantie.','Datasheet verwarming.'),
+'room.Pj':I('Vermogen van de jockeypomp.','—','Datasheet jockeypomp.'),'room.Plight':I('Verlichting en wandcontactdozen.','—','Lichtplan of installatieontwerp.'),
+'room.ntrace':I('Aantal leidingen met elektrische tracing.','Elke leiding die kan bevriezen, met eigen thermostaat en melding.','Leidingschema; buitenleidingen en leidingen bij de gevel.'),'room.Ptrace':I('Vermogen tracing per leiding.','Praktijk ca. 1 kW per leiding (zelfregelend 10–30 W/m).','Tracingberekening van de leverancier.'),
+'room.Ptank':I('Totaal vermogen van de verwarming van de voorraadtanks.','—','Opgave tankleverancier.')});
+
 function infoBtn(type,k){return INFO[type+'.'+k]?`<button type="button" class="ii" data-info="${type}.${k}" aria-label="Uitleg">i</button>`:''}
 function showInfo(btn){let p=$('#infopop');if(!p){document.body.insertAdjacentHTML('beforeend','<div id="infopop" role="dialog"></div>');p=$('#infopop')}const x=INFO[btn.dataset.info];if(!x)return;
  if(p.dataset.for===btn.dataset.info&&!p.hidden){p.hidden=true;return}
@@ -2000,6 +2089,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-g
  if(ds.add&&CUR){const arr=getP(CUR.c.data,ds.add);const cols=ROWDEF[ds.add]||[];const last=arr[arr.length-1];arr.push(last?{...clone(last),...(cols.find(c=>c[0]==='n'&&c[3]&&c[3].t==='text')?{n:''}:{})}:Object.fromEntries(cols.map(c=>[c[0],''])));touch();renderCalcBody();return}
  if(ds.del&&CUR){const m=ds.del.match(/^(.+)\.(\d+)$/);const arr=getP(CUR.c.data,m[1]);arr.splice(+m[2],1);if(CUR.c.data._links)Object.keys(CUR.c.data._links).filter(k=>k.startsWith(m[1]+'.')).forEach(k=>delete CUR.c.data._links[k]);touch();renderCalcBody();return}
  if(ds.exall){const [cid,v]=ds.exall.split(':'),f=findCalc(cid);if(f){f.c.ex={};(ELI[f.c.type]||[]).forEach(([k])=>f.c.ex[k]=v==='1');save();const y=scrollY;route();scrollTo(0,y)}return}
+ if(ds.roomgen&&CUR){const R=MOD.room.compute(CUR.c);CUR.c.data[ds.roomgen]=clone(ds.roomgen==='bom'?MOD.room.genBom(R):MOD.room.genSig(R));touch();const y=scrollY;renderCalcBody();scrollTo(0,y);return}
+ if(ds.roomauto&&CUR){delete CUR.c.data[ds.roomauto];touch();const y=scrollY;renderCalcBody();scrollTo(0,y);return}
+ if(ds.roomelec&&CUR){MOD.room.toElec(CUR.c,ds.roomelec);return}
  if(ds.skidpre!==undefined&&CUR){const p=SKIDTYP.find(x=>x[0]===(CUR.c.data.typ||'pomp'))||SKIDTYP[0];CUR.c.data.items=clone(p[2]);CUR.c.data.ext=clone(p[3]);touch();renderCalcBody();toast(`Onderdelen voor ${p[1].toLowerCase()} geladen; pas massa’s en posities aan.`);return}
  if(t.hasAttribute('data-setsave')&&CUR){const d=CUR.c.data,n=num;if(!d.eN){toast('Geef de eigen motor eerst een naam.');return}const L=DB.lib.eng;const row={name:d.eN,merk:'Eigen ontwerp',en:d.eEn||'diesel',toep:'alg',n:n(d.en0),Pst:'',Ppr:n(d.eP),Pco:n(d.eP),curve:'',cyl:n(d.eCyl)||'',L:'',m:n(d.eM)||'',lx:n(d.eL)||'',ly:n(d.eB)||'',lz:n(d.eH)||'',eta:'',fuel:'',J:n(d.Jm)||'',prijs:'',bron:'Eigen ontwerp',stat:'eigen ontwerp'};const ix=L.findIndex(x=>x.name===row.name);if(ix>=0)L[ix]=row;else L.push(row);d.eng=row.name;touch();renderCalcBody();toast('Opgeslagen in Bibliotheek → Motoren.');return}
  if(ds.setmk&&CUR){if(!CUR.p){toast('Alleen mogelijk binnen een project.');return}if(ds.setmk==='pump'){const k=newCalcIn(CUR.p,'pump',`Pompcurve – ${CUR.c.title}`);CUR.c.data._links=CUR.c.data._links||{};CUR.c.data._links.P=`${k.id}:Pmax`;touch();toast('Pompcurve aangemaakt en gekoppeld aan het asvermogen.');renderCalcBody();return}const k=MOD.set.makeLinked(CUR.c,CUR.p,ds.setmk);save();toast(`“${k.title}” aangemaakt in dit project.`);return}
@@ -2026,6 +2118,7 @@ document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
  if(t.id==='lq'){const q=t.value.toLowerCase();$$('#lt tbody tr').forEach(r=>r.hidden=!!q&&!r.dataset.n.includes(q));return}
  if(t.id==='rti'&&STATE.rep){STATE.rep.title=t.value;const h=$('.pt h2');if(h)h.textContent=t.value}});
 document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
+ if(ds.scope&&CUR){const d=CUR.c.data;d.scope=d.scope||{};d.scope[ds.scope]=t.checked;touch();const y=scrollY;renderCalcBody();scrollTo(0,y);return}
  if(ds.f&&CUR&&t.tagName==='SELECT'){setP(CUR.c.data,ds.f,t.value);touch();if(t.hasAttribute('data-rr'))renderCalcBody();else CUR.mod.update(CUR.el,CUR.c);return}
  if(ds.pf&&t.tagName==='SELECT'){const p=findProj(STATE.ctx);if(p){p[ds.pf]=t.value;save()}return}
  if(t.id==='ctx'){STATE.ctx=t.value;const h=location.hash.slice(1);if(/^m-/.test(h))route();else go(t.value?'p-'+t.value:'start');return}
