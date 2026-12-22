@@ -2265,8 +2265,10 @@ MOD.frame.kosten=c=>{const d=c.data,N=(d.nodes||[]).map(n=>[num(n.x),num(n.y),nu
  return [{k:'staal',g:'Staalconstructie',o:c.title,m:`${(d.members||[]).length} staven`,a:Math.ceil(kg*1.1),e:'kg',pid:'staal',r:'incl. 10 % voor platen en verbindingen'+(mis?`; ${mis} staven zonder massa niet meegeteld`:'')},{k:'voet',g:'Staalconstructie',o:'Voetplaten met ankers',a:(d.sup||[]).length,e:'st',pid:'voetpl'}]};
 
 /* vaste projectposten; hoeveelheden zijn richtwaarden */
-function kProject(p){const C=p.calcs||[],has=(...t)=>C.some(c=>t.includes(c.type)),n=C.filter(c=>c.type!=='comp').length,G='Projectkosten';if(!n)return [];const brand=has('room')||C.some(c=>c.type==='set'&&c.data.toep==='brand');
- return [{k:'eng',o:'Engineering en tekenwerk',a:8+8*n,e:'uur',pid:'eng',r:'8 uur + 8 uur per berekening'},{k:'pl',o:'Projectleiding en werkvoorbereiding',a:8+4*n,e:'uur',pid:'pl',r:'8 uur + 4 uur per berekening'},{k:'transport',o:'Transport',a:1,e:'post',pid:'transport'},
+function kProject(p){const C=p.calcs||[],has=(...t)=>C.some(c=>t.includes(c.type)),uT=['uba','ufu','uco','uac'],nu=C.filter(c=>uT.includes(c.type)).length,n=C.filter(c=>c.type!=='comp'&&!uT.includes(c.type)).length,G='Projectkosten';if(!n&&!nu)return [];
+ /* een aanbouw vraagt minder uren per berekening dan een technische installatie */
+ const ur=(b,x,y)=>({a:(n?b:b/2)+x*n+y*nu,r:[`${n?b:b/2} uur`,n&&`${x} uur per berekening`,nu&&`${y} uur per utiliteit-berekening`].filter(Boolean).join(' + ')});const brand=has('room')||C.some(c=>c.type==='set'&&c.data.toep==='brand');
+ return [{k:'eng',o:'Engineering en tekenwerk',e:'uur',pid:'eng',...ur(8,8,3)},{k:'pl',o:'Projectleiding en werkvoorbereiding',e:'uur',pid:'pl',...ur(8,4,2)},{k:'transport',o:'Transport',a:1,e:'post',pid:'transport'},
   ...(has('room','set','skid','frame')?[{k:'kraan',o:'Mobiele kraan met machinist',a:1,e:'dag',pid:'kraan'}]:[]),...(has('room','set','elec','cab')?[{k:'ibs',o:'Inbedrijfstelling en afnametest',a:16,e:'uur',pid:'ibs'}]:[]),...(has('elec','cab')||C.some(c=>c.type==='room'&&inS(c,'elec'))?[{k:'keur',o:'Keuring NEN 1010 met rapport',a:1,e:'post',pid:'keur'}]:[]),...(brand?[{k:'inspec',o:'Inspectie en certificering brandpompinstallatie',a:1,e:'post',pid:'inspec'}]:[])].map(x=>({g:G,...x}))}
 
 const KOP=[['onv','Onvoorzien',10],['ak','Algemene kosten',8],['wr','Winst en risico',5],['btw','Btw',21]];
@@ -2278,7 +2280,10 @@ function kCalc(p){const K=p.kosten||{},rows=[],leeg=[],fout=[];
    if(!Number.isFinite(def.a))def.a=1;const own=f=>u[f]!==undefined&&u[f]!=='',a=own('a')?num(u.a):def.a,pr=own('p')?num(u.p):def.p;if(own('p'))src='eigen prijs';
    rows.push({id:(c?c.id:'proj')+'|'+k,c,k,g:x.g||'Overig',o:own('o')?u.o:def.o,m:x.m||'',e:x.e||'st',r:x.r||'',a:Number.isFinite(a)?a:0,p:Number.isFinite(pr)?pr:0,src,dup:x.dup||'',on:u.on===undefined?!x.dup:!!u.on,ch:['o','a','p'].some(own)})})};
  (p.calcs||[]).forEach(c=>{const M=MOD[c.type];if(!M||typeof M.kosten!=='function'){if(M&&c.type!=='comp')leeg.push(c);return}
-  try{const L=M.kosten(c,p)||[];if(L.length)add(c,L,c.kost||{});else leeg.push(c)}catch(e){fout.push(c)}});
+  try{const L=M.kosten(c,p)||[];
+   /* stelpost aanbouw niet naast een losse, nog niet gekoppelde Fundering of Dak & liggers tellen */
+   if(c.type==='uba')L.forEach(x=>{const t={stfund:'ufu',stcon:'uco'}[x.k],y=t&&p.calcs.find(z=>z.type===t&&!(z.data.lk||{}).uba);if(y&&!x.dup)x.dup=kDup(y)});
+   if(L.length)add(c,L,c.kost||{});else leeg.push(c)}catch(e){fout.push(c)}});
  add(null,kProject(p),K.o||{});
  (K.own||[]).forEach(x=>rows.push({id:'own|'+x.id,own:x,g:x.g||'Overig',o:x.o||'',m:'',e:x.e||'',r:'',a:num(x.a)||0,p:num(x.p)||0,src:x.src||'eigen prijs',dup:'',on:x.on!==false}));
  rows.forEach(r=>{r.t=r.on?r.a*r.p:0;r.nul=r.on&&!(r.a*r.p>0)});
