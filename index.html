@@ -239,7 +239,7 @@ function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}
  Object.keys(LIBDEF).forEach(k=>{if(!Array.isArray(DB.lib[k]))DB.lib[k]=LIBDEF[k].b()});
  if(!DB.settings.libAdd2){DB.settings.libAdd2=1;[['eng',['Cummins CFP5E-F10', 'Cummins CFP5E-F20', 'Cummins CFP5E-F30', 'Cummins CFP5E-F40', 'Cummins CFP5E-F50', 'Cummins CFP7E-F10', 'Cummins CFP7E-F20', 'Cummins CFP7E-F30', 'Cummins CFP7E-F40', 'Cummins CFP7E-F50', 'Cummins CFP15E-F10', 'Cummins CFP15E-F20', 'Cummins CFP15E-F30', 'Cummins CFP23E-F15', 'Cummins CFP23E-F25', 'Cummins CFP23E-F35', 'Clarke JU4H-AP50', 'Clarke JU6H-AP30', 'Clarke JU6H-AP50', 'Clarke JU6H-AP60']],['fpump',FPUMP_X.map(x=>x.name)]].forEach(([k,names])=>{const L=DB.lib[k];if(!Array.isArray(L))return;const B=LIBDEF[k].b();names.forEach(nm=>{if(!L.some(x=>x.name===nm)){const x=B.find(y=>y.name===nm);if(x)L.push(x)}})})}
  if(!DB.settings.libAdd1){DB.settings.libAdd1=1;const e=DB.lib.eng;if(Array.isArray(e)&&!e.some(x=>x.name==='Clarke JU4H-NL34')){const x=LIBDEF.eng.b().find(y=>y.name==='Clarke JU4H-NL34');if(x)e.push(x)}}
- if(!DB.companies.length)DB.companies.push(newCompany());DB.scratch=(DB.scratch||[]).filter(c=>Date.now()-(c.updated||0)<TTL)}
+ prijsAanvullen();if(!DB.companies.length)DB.companies.push(newCompany());DB.scratch=(DB.scratch||[]).filter(c=>Date.now()-(c.updated||0)<TTL)}
 let st;function saveSoon(){clearTimeout(st);st=setTimeout(save,350)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));$('#saved').textContent='Opgeslagen '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});if(typeof syncSoon==='function')syncSoon()}catch(e){$('#saved').textContent='Niet opgeslagen';toast('Opslaan in de browser lukt niet (vol of geblokkeerd). Maak een back-up via Projecten.')}}
 function findCalc(id){for(const p of DB.projects){const c=(p.calcs||[]).find(x=>x.id===id);if(c)return {c,p}}const c=DB.scratch.find(x=>x.id===id);return c?{c,p:null}:null}
@@ -1741,6 +1741,270 @@ function withRefs(txt,seen){if(!seen)return txt;GLOSS.forEach(g=>{if(seen.has(g.
 function eliBox(c,sel,seen){const L=ELI[c.type]||[],on=L.filter(([k,,f])=>f&&sel[k]);if(!on.length)return '';let R;try{R=MOD[c.type].compute(c)}catch(e){return ''}
  return `<div class="eli blk"><div class="eli-h">Toelichting</div>${on.map(([k,t,f])=>{let x='';try{x=f(c,R)}catch(e){x=''}return x?`<p><b>${esc(t)}.</b> ${withRefs(x,seen)}</p>`:''}).join('')}</div>`}
 
+/* ================= KOSTENCALCULATIE (per project) =================
+   Elke module mag MOD[type].kosten(c,p) leveren: [{k,g,o,m,a,e,p|pid,s,r,dup}]
+   k = vaste sleutel (eigen aanpassingen blijven staan), g = onderwerp, o = omschrijving, m = maat/type, a = aantal, e = eenheid,
+   p = richtprijs per eenheid (excl. btw, incl. arbeid) of pid + s = regel uit de richtprijzenlijst met maat,
+   r = opmerking, dup = reden waarom de regel standaard niet meetelt (bv. al geteld in een andere berekening).
+   Zonder bruikbare prijs geldt de ruwe aanname 'overig': nooit stilzwijgend € 0. */
+/* id|naam|onderwerp|eenheid|prijs|referentiemaat|maat|schaalfactor|opmerking */
+const PRIJSD=`fpomp|Brandpomp, gelist|Pompsets|st|9500|75|kW|0.6|incl. plaatsen
+dmotor|Dieselmotor brandpomp, gelist|Pompsets|st|24000|100|kW|0.75|incl. warmtewisselaar, accusets en plaatsen
+gmotor|Dieselmotor industrieel / generator|Pompsets|st|45000|400|kW|0.85|incl. plaatsen
+h2motor|Waterstofmotor|Pompsets|st|120000|200|kW|0.85|zeer indicatief
+gasmotor|Gasmotor|Pompsets|st|60000|300|kW|0.85|incl. plaatsen
+emotor|Elektromotor|Pompsets|st|6000|75|kW|0.9|incl. plaatsen
+generator|Generator|Pompsets|st|24000|500|kVA|0.8|incl. aanbouwen
+compressor|Compressorelement|Pompsets|st|18000|100|kW|0.7|incl. aanbouwen
+apparaat|Aangedreven apparaat (overig)|Pompsets|st|15000|100|kW|0.7|incl. aanbouwen
+pomp|Pomp (proces, algemeen)|Pompsets|st|8000|75|kW|0.6|incl. plaatsen
+kopp|Koppeling met beschermkap|Pompsets|st|1700|2500|Nm|0.5|incl. uitlijnen
+ctrl|Brandpompcontroller, gelist|Pompsets|st|8000||||incl. aansluiten
+uitlijn|Montage, uitlijnen en testen van een set|Pompsets|uur|75||||
+osy|OS&Y-wigschuif met standmelding|Zuigzijde|st|1350|150|DN|1.2|incl. montage
+verloop|Verloopstuk|Zuigzijde|st|320|150|DN|1.1|incl. lassen
+mano|Manometer met afsluiter|Zuigzijde|st|160||||incl. montage
+voet|Voetklep met korf en vulvoorziening|Zuigzijde|st|1800|150|DN|1.1|incl. montage
+leiding|Stalen leiding|Leidingwerk|m|210|150|DN|1.1|incl. lassen, beugels en schilderen
+leidingrvs|RVS-leiding|Leidingwerk|m|380|150|DN|1.1|incl. lassen en beugels
+leidingpe|Kunststof leiding|Leidingwerk|m|110|150|DN|1.1|incl. lassen of lijmen en beugels
+bocht|Bocht, T-stuk of hulpstuk|Leidingwerk|st|190|150|DN|1.2|incl. lassen
+klep|Afsluiter, klep of filter (algemeen)|Leidingwerk|st|900|150|DN|1.1|incl. montage
+terug|Terugslagklep|Perszijde|st|950|150|DN|1.2|incl. montage
+vlinder|Vlinderklep met standmelding|Perszijde|st|850|150|DN|1.1|incl. montage
+druktr|Druktransmitter met meetleiding|Perszijde|st|850||||incl. montage
+flow|Elektromagnetische debietmeter|Testleiding|st|3400|100|DN|0.6|incl. montage
+jockey|Jockeypomp|Jockeypomp|st|2100|1.1|kW|0.5|incl. montage
+jockeyset|Appendages en drukschakelaars jockeypomp|Jockeypomp|post|1150||||incl. montage
+koel|Koelwaterstraat|Koelwater|st|2800|100|l/min|0.4|incl. montage
+dagtank|Dagtank dubbelwandig met lekdetectie|Brandstof|st|4200|500|l|0.6|incl. leidingwerk
+dagtanke|Dagtank enkelwandig in lekbak|Brandstof|st|3000|500|l|0.6|incl. leidingwerk
+uitlaat|Uitlaatsysteem diesel compleet|Uitlaat|st|5500||||incl. montage, excl. isolatie buiten de ruimte
+rooster|Motorgestuurd ventilatierooster|Ventilatie|st|2200|1|m²|0.7|incl. montage
+swand|Wand sandwichpaneel steenwol|Gebouwschil|m²|165|80|mm|0.35|incl. profielen en montage
+pwand|Wand sandwichpaneel PIR|Gebouwschil|m²|125|80|mm|0.35|incl. profielen en montage
+bwand|Wand beton of metselwerk|Gebouwschil|m²|260||||incl. isolatie en afwerking
+dak|Geïsoleerd dak|Gebouwschil|m²|190||||incl. afschot en afvoer
+deur|Stalen deur met paniekbeslag|Gebouwschil|st|1950||||incl. montage
+chassis|Stalen chassis prefab ruimte|Gebouwschil|m²|420||||incl. vloer en bevestigingsstrips
+fplaat|Fundatieplaat / vloer op zand|Fundatie|m²|190||||incl. grondwerk, wapening en storten
+blok|Gewapend beton fundatieblok|Fundatie|m³|650||||incl. bekisting, wapening en storten
+giet|Ondergieten skid|Fundatie|m²|160||||krimpvrije mortel
+anker|Chemisch anker|Fundatie|st|48|20|mm|1.3|incl. boren en zetten
+staal|Staalconstructie|Staalconstructie|kg|7.5||||incl. verzinken of coaten en montage
+voetpl|Voetplaat met ankers|Staalconstructie|st|140||||incl. montage
+demprub|Trillingsdemper rubber|Pompsets|st|110||||incl. montage
+dempveer|Trillingsdemper veer|Pompsets|st|290||||incl. montage
+verw|Elektrische verwarming|Klimaat|st|520|2|kW|0.5|incl. montage
+thermo|Thermostaat|Klimaat|st|210||||incl. montage
+tracing|Tracing met thermostaat, per leiding|Klimaat|st|1200||||incl. montage en isolatie
+verdeler|Hoofdverdeler / schakelkast compleet|Elektra|st|7800|26|kW|0.5|incl. plaatsen
+fase|Fasebewakingsrelais|Elektra|st|190||||incl. montage
+alarm|Alarmpaneel / verzameldoos|Elektra|st|2400||||incl. aansluiten
+licht|Verlichting en noodverlichting|Elektra|post|1600||||incl. montage
+wcd|Wandcontactdozen, per groep|Elektra|st|350||||incl. montage
+bmc|Brandmeldcentrale|Elektra|st|3800||||incl. aansluiten
+vent|Ventilator|Ventilatie|st|1100|0.55|kW|0.5|incl. montage
+magklep|Motorafsluiter / magneetklep|Leidingwerk|st|650||||incl. montage
+lader|Acculader|Elektra|st|850||||incl. montage
+kabel|Voedingskabel|Elektra|m|10|2.5|mm²|0.55|incl. leggen en aansluiten
+kabelfe|Brandwerende voedingskabel|Elektra|m|19|2.5|mm²|0.55|incl. gecertificeerde beugels
+signaal|Signaalkabel, afgeschermd|Elektra|m|9||||incl. leggen en aansluiten
+kast|Lege kast met montageplaat|Schakelkast|st|850|0.48|m² front|0.7|
+kasthrs|Kast bouwen, bedraden en testen|Schakelkast|uur|75||||
+kbeveil|Groepsbeveiliging|Schakelkast|st|48|16|A|0.8|
+khoofd|Hoofdschakelaar of hoofdbeveiliging|Schakelkast|st|140|63|A|0.8|
+krelais|Hulprelais|Schakelkast|st|24||||
+kvoeding|Voeding 24 V DC|Schakelkast|st|160||||
+kklem|Klemmenstrook|Schakelkast|st|95||||per strook
+kverw|Kastverwarming met hygrostaat|Schakelkast|st|130||||
+kspd|Overspanningsbeveiliging type 2|Schakelkast|st|190||||
+kwartel|Kabelwartel|Schakelkast|st|9||||
+sprink|Sprinkleraansluiting pompkamer|Sprinkler pompkamer|post|2900||||incl. montage
+tankvul|Tankvulling, niveau en thermostaat|Tankvulling|st|2300||||per tank
+tankverw|Tankverwarming|Tankvulling|post|1900|6|kW|0.6|incl. montage
+tank|Voorraadtank|Tankvulling|st|45000|150|m³|0.6|incl. opbouw, excl. fundatie
+eng|Engineering en tekenwerk|Projectkosten|uur|95||||
+pl|Projectleiding en werkvoorbereiding|Projectkosten|uur|95||||
+transport|Transport|Projectkosten|post|950||||
+kraan|Mobiele kraan met machinist|Projectkosten|dag|1350||||
+ibs|Inbedrijfstelling en afnametest|Projectkosten|uur|85||||
+keur|Keuring NEN 1010 met rapport|Projectkosten|post|950||||
+inspec|Inspectie en certificering brandpompinstallatie|Projectkosten|post|3500||||
+overig|Overige post (ruwe aanname)|Overig|st|250||||wordt gebruikt als er geen passende richtprijs is`.split('\n').map(l=>{const [id,name,g,e,p,ref,m,x,note]=l.split('|');return {id,name,g,e,p:+p,ref:ref?+ref:'',m:m||'',x:x?+x:'',note:note||''}});
+/* componenten schakelkast: € per stuk (rail en goot per m), materiaal; bouwen en bedraden is een aparte urenpost */
+const PRIJSKAST={rail:9,goot:14,gootv:14,hs:75,cb:420,mcb1:16,mcb2:28,mcb3:42,mcb4:55,rcd2:55,rcd4:90,mpcb:65,mpcb3:210,fuse:12,spd:190,kms:45,kmm:80,kml:190,kmx:650,rel:22,trel:48,fase:95,ss:320,ssl:1900,fu:950,psu:160,trafo:110,lader:650,plc:380,pcb:450,tctl:240,meter:180,heat:75,hyg:35,kl10:28,kl20:55,pe:25,hmi:750,pb:24,lamp:22,sel:32,key:48,estop:45,amp:65,uren:42,hsh:38,fan:110,lbl:4};
+Object.entries(PRIJSKAST).forEach(([k,p])=>{if(CABK[k])PRIJSD.push({id:'k_'+k,name:CABK[k].n,g:'Schakelkast',e:['rail','duct'].includes(CABK[k].m)?'m':'st',p,ref:'',m:'',x:'',note:'component in de kast'})});
+LIBDEF.prijs={t:'Richtprijzen',b:()=>clone(PRIJSD),c:[['name','Omschrijving','',{t:'text'}],['g','Onderwerp','',{t:'text'}],['e','Eenheid','',{t:'text'}],['p','Richtprijs','€ excl. btw'],['ref','Geldt bij maat',''],['m','Maat in','DN, kW, l …',{t:'text'}],['x','Schaalfactor','leeg = vaste prijs'],['note','Opmerking','',{t:'text'}]]};
+/* nieuwe richtprijzen uit een latere versie aanvullen; eigen aanpassingen blijven staan */
+function prijsAanvullen(){const L=DB.lib.prijs;if(!Array.isArray(L))return;const have=new Set(L.map(x=>x.id));PRIJSD.forEach(x=>{if(!have.has(x.id))L.push(clone(x))})}
+const prijsRond=v=>v>=2000?Math.round(v/50)*50:v>=200?Math.round(v/5)*5:v>=20?Math.round(v):Math.round(v*10)/10;
+/* '12.500' is 12500 euro, niet 12,50 */
+const prN=v=>num(intIn(v));
+function prijs(id,s){const ok=r=>r&&prN(r.p)>0,P=[(DB.lib.prijs||[]).find(r=>r.id===id),PRIJSD.find(r=>r.id===id)].find(ok);if(!P)return NaN;const ref=num(P.ref),x=num(P.x),b=prN(P.p);return s>0&&ref>0&&x>0&&Math.abs(s-ref)>1e-9?prijsRond(b*(s/ref)**x):b}
+
+/* maat uit een tekst als 'DN150 flens', '94 kW' of '1.250 l' */
+const nlN=t=>{t=String(t);return t.includes(',')?parseFloat(t.replace(/\./g,'').replace(',','.')):/^\d{1,3}(\.\d{3})+$/.test(t)?+t.replace(/\./g,''):parseFloat(t)};
+const maat=(t,re)=>{const m=String(t||'').match(re);return m?nlN(m[1]):NaN};
+const NR='(\\d[\\d.,]*)',mDN=t=>Math.max(...[...String(t||'').matchAll(/DN\s?(\d+)/g)].map(m=>+m[1]),0)||NaN,mU=u=>t=>maat(t,new RegExp(NR+'\\s*'+u));
+const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'regel';
+/* gekoppelde berekening van een ander type: via de koppeling, anders als er van dit type maar één is */
+function kTie(p,c,type){const L=(p.calcs||[]).filter(x=>x.type===type&&x!==c);if(!L.length)return null;const lk=c.data.lk||{};
+ return L.find(x=>x.id===lk[type]||(x.data.lk||{})[c.type]===c.id)||(p.calcs.filter(x=>x.type===c.type).length===1?L[0]:null)}
+/* alleen als die berekening zelf al iets levert; een lege schakelkast of motorset telt niet als dubbel */
+const kVol=x=>x&&(x.type==='cab'?(x.data.items||[]).length||(x.data.cons||[]).length:x.type==='set'?x.data.toep:1)?x:null;
+const kDup=x=>x?`al geteld in “${x.title}”`:'';
+
+/* stuklijst pompkamer → richtprijs */
+const ROOMMAP=[[/^brandpomp$/i,'fpomp',(t,R)=>R.Pp],[/dieselmotor/i,'dmotor',(t,R)=>mU('kW')(t)||R.Pe],[/^elektromotor/i,'emotor',(t,R)=>mU('kW')(t)||R.motor],[/koppeling/i,'kopp',(t,R)=>9550*R.Pp/(num(R.d.n)||2950)*1.5],[/druktransmitter/i,'druktr'],[/controller/i,'ctrl'],
+ [/wigschuif|os&y/i,'osy',mDN],[/verloopstuk/i,'verloop',mDN],[/voetklep/i,'voet',mDN],[/^terugslagklep/i,'terug',mDN],[/vlinderklep/i,'vlinder',mDN],[/debietmeter/i,'flow',mDN],[/manometer/i,'mano'],
+ [/centrifugaalpomp|jockeypomp/i,'jockey',(t,R)=>val(R.c,'Pj')],[/kogelkranen/i,'jockeyset'],[/koelwaterstraat/i,'koel',mU('l/min')],[/dagtank enkel/i,'dagtanke',mU('l')],[/dagtank/i,'dagtank',mU('l')],[/demper|uitlaat/i,'uitlaat'],[/rooster/i,'rooster',(t,R)=>maat(t,new RegExp(NR))],
+ [/^wand/i,t=>/beton|metsel/i.test(t)?'bwand':/PIR/.test(t)?'pwand':'swand',mU('mm')],[/^dak/i,'dak'],[/deur/i,'deur'],[/chassis/i,'chassis'],
+ [/noodverlichting|verlichting/i,'licht'],[/tracing/i,'tracing'],[/magneetkleppen/i,'tankvul'],[/verwarming \+|thermostaat/i,'thermo'],[/verwarming/i,'verw',mU('kW')],[/hoofdverdeler/i,'verdeler',mU('kW')],[/fasebewaking/i,'fase'],[/alarmpaneel|verzameldoos/i,'alarm'],[/flowschakelaar|sprinkler/i,'sprink']];
+MOD.room.kosten=(c,p)=>{const R=MOD.room.compute(c),d=c.data,sc=R.sc,out=[];R.c=c;const el=kTie(p,c,'elec'),cb=kVol(kTie(p,c,'cab')||(el&&kTie(p,el,'cab'))),fr=(p.calcs||[]).find(x=>x.type==='frame'&&/container|chassis|prefab/i.test(x.title));
+ MOD.room.bom(c,R).forEach(b=>{const m=String(b.m||''),M=ROOMMAP.find(x=>x[0].test(String(b.o||''))),x={g:b.g||'Overig',o:b.o,m:[b.m,/^nog te kiezen$/.test(b.v||'')?'':b.v].filter(Boolean).join(' · '),a:num(b.a),e:'st',r:''};
+  if(M){x.pid=typeof M[1]==='function'?M[1](m):M[1];x.s=M[2]?M[2](m,R):NaN;const P=PRIJSD.find(q=>q.id===x.pid);x.e=P.e;
+   if(P.e==='m²'){const A=mU('m²')(m),z=m.match(/([\d.,]+)\s*×\s*([\d.,]+)\s*m/),op=A>0?A:z?nlN(z[1])*nlN(z[2]):NaN;if(op>0)x.a=Math.round(op*(num(b.a)||1)*10)/10}}
+  if(x.pid==='verdeler'||x.pid==='fase')x.dup=kDup(cb||el);if(x.pid==='chassis')x.dup=kDup(fr);out.push(x)});
+ const lead=(k,g,o,dn,a,r)=>out.push({k,g,o,m:`DN${dn}`,a:Math.round(a),e:'m',pid:'leiding',s:dn,r,dup:kDup((p.calcs||[]).find(x=>x.type==='pipe'&&x.data.med!=='uitlaat'&&'leiding-'+x.data.pos===k))});
+ if(sc('pipe')){lead('leiding-zuig','Zuigzijde','Zuigleiding incl. bochten',R.suc[0],6*R.n,'lengte aangenomen: 6 m per pomp');lead('leiding-pers','Perszijde','Persleiding incl. bochten',R.dis[0],6*R.n+5,'lengte aangenomen: 6 m per pomp + 5 m verdeelleiding')}
+ if(sc('test'))lead('leiding-test','Testleiding','Testleiding incl. bochten',R.tl[0],(R.L||10)*1.5,'lengte aangenomen: 1,5 × de lengte van de ruimte');
+ if(sc('env')&&d.room!=='inpandig'&&R.L>0&&R.B>0)out.push({k:'fplaat',g:'Fundatie',o:d.room==='prefab'?'Fundatieplaat onder prefab pompkamer':'Fundering en vloer pompkamer',a:Math.round((R.L+.6)*(R.B+.6)*10)/10,e:'m²',pid:'fplaat',r:'0,3 m rondom'});
+ if(sc('tank')&&d.supply==='tank'){const kw=val(c,'Ptank');if(kw>0)out.push({k:'tankverw',g:'Tankvulling',o:'Tankverwarming',m:`${fx(kw,1)} kW totaal`,a:1,e:'post',pid:'tankverw',s:kw})}
+ if(R.ntank){const V=Math.ceil(R.Q*1.5/R.ntank/10)*10;out.push({k:'tank',g:'Tankvulling',o:'Voorraadtank',m:`ca. ${fx(V,0)} m³`,a:R.ntank,e:'st',pid:'tank',s:V,r:'inhoud aangenomen: 90 minuten nominaal debiet',dup:'de tank zelf valt buiten dit ontwerp; aanvinken als jij hem levert'})}
+ return out};
+
+/* stuklijst en kabels uit Elektra */
+MOD.elec.kosten=(c,p)=>{const R=MOD.elec.compute(c),d=c.data,cb=kVol(kTie(p,c,'cab')),rm=kTie(p,c,'room'),dk=kDup(cb),dr=kDup(rm),out=[],S=(o,a,pid,x={})=>out.push({g:'Schakelkast',o,a,e:'st',pid,dup:dk,...x});
+ const A1=R.ctrlL||'Pompregeling';out.push({k:'a1',g:'Pompsets',o:A1,a:1,e:'st',pid:'ctrl',dup:dr});
+ S('Kast met montageplaat',1,'kast',{k:'kast',m:d.ip,s:.48+Math.max(0,R.loads.length-6)*.05});S('Hoofdschakelaar',1,'khoofd',{k:'q0',m:`${fx(R.mainDev,0)} A`,s:R.mainDev});S('Hoofdbeveiliging',1,'khoofd',{k:'f0',m:`${fx(R.mainDev,0)} A`,s:R.mainDev});
+ R.loads.forEach(l=>S(`Beveiliging ${l.n}`,1,'kbeveil',{m:`${fx(l.dev,0)} A`,s:l.dev*(l.ph===3?1.8:1)}));
+ if(R.rel.length){S('Hulprelais',R.rel.length,'krelais',{k:'relais'});S('Voeding 24 V DC',1,'kvoeding',{k:'t1'})}
+ S('Klemmenstroken',2,'kklem',{k:'x'});S('Kastverwarming met hygrostaat',1,'kverw',{k:'e1'});S('Overspanningsbeveiliging type 2',1,'kspd',{k:'f99'});S('Kabelwartels',R.loads.length+2,'kwartel',{k:'wartel'});
+ S('Kast bouwen, bedraden en testen',12+2*R.loads.length+Math.ceil(R.rel.length/2),'kasthrs',{k:'uren',e:'uur',r:'12 uur + 2 uur per groep'});
+ (d.bom||[]).forEach(b=>S(b.n||b.tag||'Extra component',num(b.q),'overig',{m:b.spec}));
+ const K=(k,o,m,L,pid,s)=>{const ok=L>0;out.push({k,g:'Bekabeling',o,m,a:ok?L:20,e:'m',pid,s,r:ok?'':'lengte onbekend: 20 m aangenomen'})};
+ K('w0','Kabel netaansluiting naar kast',Number.isFinite(R.mainA)?`5G${fx(R.mainA,R.mainA<10?1:0)} mm²`:'groot vermogen',NaN,'kabel',Number.isFinite(R.mainA)?R.mainA:300);
+ R.loads.forEach(l=>K('w-'+slug(l.n),`Kabel ${l.n}`,l.cab,l.L,l.feed==='veiligheid'?'kabelfe':'kabel',Number.isFinite(l.A)?l.A:300));
+ K('w90','Kabel doormeldingen',`${fx(R.coresSig,0)}×2×0,8 mm²`,NaN,'signaal');K('w91','Kabel drukschakelaars / startvraag','2×2×0,8 mm²',NaN,'signaal');if(R.diesel)K('w92','Kabel pompregeling naar dieselmotor','',NaN,'signaal');
+ (d.kab||[]).forEach(b=>K('w-'+slug(b.tag+' '+b.naar),`Kabel ${b.tag||''} ${b.naar||''}`.trim(),b.type,num(b.L),'kabel',maat(b.type,/[G×x]\s*([\d.,]+)\s*mm/)));
+ R.loads.forEach(l=>{const t=l.n||'';if(/regeling|controller/i.test(t))return;const pid=l.pm?'emotor':/jockey/i.test(t)?'jockey':/rooster/i.test(t)?'rooster':/ventil/i.test(t)?'vent':/lader/i.test(t)?'lader':/licht/i.test(t)?'licht':/wcd|contactdo/i.test(t)?'wcd':/verwarm|heater/i.test(t)?'verw':/tracing/i.test(t)?'tracing':/pomp|motor/i.test(t)||l.cat==='Motor'?'emotor':l.cat==='Verwarming'?'verw':l.cat==='Verlichting'?'licht':'overig';
+  out.push({k:'app-'+slug(t),g:'Verbruikers',o:t||'Verbruiker',m:`${fx(l.P,l.P<1?2:1)} kW`,a:1,e:'st',pid,s:['rooster','lader','overig'].includes(pid)?NaN:l.P,dup:dr})});
+ return out};
+
+MOD.cab.kosten=(c,p)=>{const d=c.data,R=MOD.cab.compute(c),el=kTie(p,c,'elec'),rm=kTie(p,c,'room'),out=[],B={};
+ (d.items||[]).filter(i=>i.k!=='lbl').forEach(i=>{const len=['rail','duct'].includes(MT(i.k)),k=i.k+(i.k==='pcb'?'-'+slug(i.t):''),b=B[k]=B[k]||{i,q:0,len};b.q+=len?Math.max(num(i.w)||0,num(i.h)||0)/1000:1});
+ const n=(d.items||[]).filter(i=>!['rail','duct'].includes(MT(i.k))&&i.k!=='lbl').length;
+ if(n){out.push({k:'kast',g:'Schakelkast',o:'Lege kast met montageplaat',m:`${fx(R.W,0)} × ${fx(R.H,0)} × ${fx(R.D,0)} mm`,a:1,e:'st',pid:'kast',s:R.W*R.H/1e6});
+  Object.entries(B).forEach(([k,b])=>{const K=CABK[b.i.k]||{n:b.i.t||b.i.k};out.push({k,g:'Schakelkast',o:K.n+(b.i.k==='pcb'&&b.i.t?': '+b.i.t:''),m:String(b.i.v||'').replace(/^bv\. /,''),a:b.len?Math.ceil(b.q*10)/10:b.q,e:b.len?'m':'st',pid:PRIJSD.some(x=>x.id==='k_'+b.i.k)?'k_'+b.i.k:'overig'})});
+  out.push({k:'uren',g:'Schakelkast',o:'Kast bouwen, bedraden en testen',a:Math.ceil(8+n*.4),e:'uur',pid:'kasthrs',r:'8 uur + 0,4 uur per component'})}
+ else if((d.cons||[]).length)out.push({k:'compleet',g:'Schakelkast',o:'Schakelkast compleet',m:`${fx(R.T.P,1)} kW`,a:1,e:'st',pid:'verdeler',s:R.T.P,r:'nog geen indeling gemaakt: prijs voor een complete kast'});
+ const pidOf={jockey:'jockey',fpe:'emotor',motor:'emotor',fan:'vent',louvre:'rooster',valve:'magklep',bmc:'bmc',diesel:'ctrl',heat:'verw',tank:'tankverw',trace:'tracing',light:'licht',wcd:'wcd',ap:'alarm',inst:'druktr'};
+ (d.cons||[]).filter(r=>r.t!=='dctl').forEach(r=>{const pid=pidOf[r.t]||'overig',P=num(r.P);out.push({k:'app-'+(r.id||slug(r.n)),g:'Verbruikers',o:r.n||(CABT[r.t]||{}).n||'Verbruiker',m:P>=.05?`${fx(P,P<1?2:1)} kW`:'',a:Math.max(1,Math.round(num(r.q)||1)),e:PRIJSD.find(x=>x.id===pid).e,pid,s:['jockey','emotor','vent','verw','tankverw'].includes(pid)?P:NaN,dup:kDup(rm||el)})});
+ return out};
+
+MOD.set.kosten=(c,p)=>{const R=MOD.set.compute(c),d=c.data,rm=R.brand||R.appType==='pomp'?kTie(p,c,'room'):null,dup=kDup(rm),sk=kTie(p,c,'skid'),out=[],lib=v=>num(v)>0?{p:num(v),src:'bibliotheek'}:{},G='Motorset';
+ const kw=Number.isFinite(R.Pm)?R.Pm:R.Preq;
+ if(R.toep){out.push({k:'motor',g:G,o:R.eng?R.eng.name:'Motor (nog te kiezen)',m:Number.isFinite(kw)?`${fx(kw,0)} kW`:'',a:1,e:'st',pid:R.eng?(R.isElec?'emotor':R.eng.en==='h2'?'h2motor':R.eng.en==='gas'?'gasmotor':R.eng.toep==='brand'||R.brand?'dmotor':'gmotor'):d.en==='elektro'?'emotor':R.brand?'dmotor':'gmotor',s:kw,dup,...lib(R.eng&&R.eng.prijs)});
+  out.push({k:'apparaat',g:G,o:R.app?R.app.name:R.gen?'Generator (nog te kiezen)':'Aangedreven apparaat (nog te kiezen)',a:1,e:'st',pid:R.gen?'generator':R.brand?'fpomp':R.appType==='pomp'?'pomp':R.appType==='comp'?'compressor':'apparaat',s:R.gen?(num(R.app&&R.app.kva)||R.kva):R.Pa,dup,...lib(R.app&&R.app.prijs)});
+  out.push({k:'koppeling',g:G,o:R.cplName,a:1,e:'st',pid:'kopp',s:R.Treq,dup,...lib(R.cpl&&R.cpl.prijs)});
+  out.push({k:'frame',g:G,o:'Grondframe',m:`ca. ${fx(R.mF,0)} kg`,a:Math.round(R.mF),e:'kg',pid:'staal',dup:kDup(sk)});
+  if(R.tankL)out.push({k:'tank',g:G,o:'Dagtank in frame',m:`${fx(R.tankL,0)} l`,a:1,e:'st',pid:'dagtank',s:R.tankL,dup});
+  if(R.mnt!=='A')out.push({k:'dempers',g:G,o:`Trillingsdempers (${R.type})`,a:R.nmt*(R.mnt==='D'?2:1),e:'st',pid:R.type==='veer'?'dempveer':'demprub'});
+  const u=val(c,'uren'),t=val(c,'tarief');out.push({k:'montage',g:G,o:'Montage, uitlijnen en testen',a:u>0?u:40,e:'uur',pid:'uitlijn',r:u>0?'':'uren onbekend: 40 uur aangenomen',dup,...(t>0?{p:t,src:'opgegeven'}:{})})}
+ (d.kost||[]).forEach((k,i)=>out.push({k:'post-'+slug(k.n||i),g:G,o:k.n||'Kostenpost',a:num(k.q),e:k.u||'st',pid:'overig',...(num(k.p)>0?{p:num(k.p),src:'opgegeven'}:{})}));return out};
+
+MOD.pump.kosten=(c,p)=>{const x=kTie(p,c,'room')||kVol(kTie(p,c,'set')),P=MOD.pump.outputs(c).Pmax;return [{k:'pomp',g:'Pompsets',o:`Pomp (${c.title})`,m:Number.isFinite(P&&P.v)?`${fx(P.v,0)} kW asvermogen`:'',a:1,e:'st',pid:'fpomp',s:P&&P.v,dup:kDup(x)}]};
+MOD.drive.kosten=(c,p)=>{const x=kTie(p,c,'room')||kVol(kTie(p,c,'set')),R=MOD.drive.compute(c);return [{k:'motor',g:'Pompsets',o:R.dsl?'Dieselmotor':'Elektromotor',m:`${fx(R.P,0)} kW`,a:1,e:'st',pid:R.dsl?(c.data.derb==='nfpa'?'dmotor':'gmotor'):'emotor',s:R.P,dup:kDup(x)},{k:'koppeling',g:'Pompsets',o:'Koppeling met beschermkap',m:`${fx(R.Tc,0)} Nm`,a:1,e:'st',pid:'kopp',s:R.Tc,dup:kDup(x)}]};
+MOD.skid.kosten=(c,p)=>{const R=MOD.skid.compute(c),rm=kTie(p,c,'room'),n=rm?rS(rm).length:1,G='Fundatie',r=n>1?`voor ${n} sets`:'',d=c.data,bt=R.bt?num(R.bt.d):20,kg=R.items.filter(i=>/frame|skid|chassis/i.test(i.n)).reduce((s,i)=>s+i.m,0),pre=rm&&rm.data.room==='prefab'?'niet nodig bij een prefab pompkamer: de sets staan op het stalen chassis':'';
+ return [{k:'frame',g:'Staalconstructie',o:'Skidframe',m:`${fx(R.L,2)} × ${fx(R.B,2)} m`,a:Math.round((kg||R.L*R.B*130)*n),e:'kg',pid:'staal',r:[r,kg?'':'massa geschat'].filter(Boolean).join('; ')},{k:'ankers',g:G,o:'Ankers',m:`${d.bolt} ${d.grade}`,a:R.nb*n,e:'st',pid:'anker',s:bt,r},{k:'blok',g:G,o:'Fundatieblok gewapend beton',m:`${fx(R.Lb,1)} × ${fx(R.Bb,1)} × ${fx(R.Hb,1)} m`,a:Math.round(R.Lb*R.Bb*R.Hb*n*10)/10,e:'m³',pid:'blok',r,dup:pre},{k:'giet',g:G,o:'Ondergieten skid',a:Math.round(R.L*R.B*n*10)/10,e:'m²',pid:'giet',r,dup:pre}]};
+MOD.pipe.kosten=(c,p)=>{const d=c.data,R=MOD.pipe.compute(c),rm=kTie(p,c,'room'),dn=parseInt(String(d.dn).replace(/\D/g,''))||R.od,L=val(c,'L'),mt=`${d.pm||''} ${d.mat||''}`,g=R.exh?'Uitlaat':'Leidingwerk',pid=/rvs|316|304/i.test(mt)?'leidingrvs':/\bPE\b|pvc|kunststof/i.test(d.pm||'')?'leidingpe':'leiding',dr=rm?kDup(rm):'';
+ return [{k:'leiding',g,o:`${c.title}`,m:`${d.dn} · ${d.pm||''}`,a:L>0?L:10,e:'m',pid,s:dn,r:L>0?'':'lengte onbekend: 10 m aangenomen'},...(d.fit||[]).filter(f=>num(f.n)>0).map(f=>{const v=/klep|afsluiter|kraan|filter|meter/i.test(f.f);return {k:'fit-'+slug(f.f),g,o:f.f,m:d.dn,a:num(f.n),e:'st',pid:v?'klep':'bocht',s:dn,dup:v&&(R.brand||R.exh)?dr:''}}),...(R.exh?[{k:'demper',g,o:'Uitlaatdemper en compensator',a:1,e:'st',pid:'uitlaat',dup:dr}]:[])]};
+MOD.frame.kosten=c=>{const d=c.data,N=(d.nodes||[]).map(n=>[num(n.x),num(n.y),num(n.z)]);let kg=0,mis=0;(d.members||[]).forEach(m=>{const a=N[Math.round(num(m.a))-1],b=N[Math.round(num(m.b))-1],pr=findL('prof',m.p),w=a&&b&&pr?Math.hypot(...sub(b,a))*num(pr.kg):NaN;Number.isFinite(w)?kg+=w:mis++});
+ return [{k:'staal',g:'Staalconstructie',o:c.title,m:`${(d.members||[]).length} staven`,a:Math.ceil(kg*1.1),e:'kg',pid:'staal',r:'incl. 10 % voor platen en verbindingen'+(mis?`; ${mis} staven zonder massa niet meegeteld`:'')},{k:'voet',g:'Staalconstructie',o:'Voetplaten met ankers',a:(d.sup||[]).length,e:'st',pid:'voetpl'}]};
+
+/* vaste projectposten; hoeveelheden zijn richtwaarden */
+function kProject(p){const C=p.calcs||[],has=(...t)=>C.some(c=>t.includes(c.type)),n=C.filter(c=>c.type!=='comp').length,G='Projectkosten';if(!n)return [];const brand=has('room')||C.some(c=>c.type==='set'&&c.data.toep==='brand');
+ return [{k:'eng',o:'Engineering en tekenwerk',a:8+8*n,e:'uur',pid:'eng',r:'8 uur + 8 uur per berekening'},{k:'pl',o:'Projectleiding en werkvoorbereiding',a:8+4*n,e:'uur',pid:'pl',r:'8 uur + 4 uur per berekening'},{k:'transport',o:'Transport',a:1,e:'post',pid:'transport'},
+  ...(has('room','set','skid','frame')?[{k:'kraan',o:'Mobiele kraan met machinist',a:1,e:'dag',pid:'kraan'}]:[]),...(has('room','set','elec','cab')?[{k:'ibs',o:'Inbedrijfstelling en afnametest',a:16,e:'uur',pid:'ibs'}]:[]),...(has('elec','cab')||C.some(c=>c.type==='room'&&inS(c,'elec'))?[{k:'keur',o:'Keuring NEN 1010 met rapport',a:1,e:'post',pid:'keur'}]:[]),...(brand?[{k:'inspec',o:'Inspectie en certificering brandpompinstallatie',a:1,e:'post',pid:'inspec'}]:[])].map(x=>({g:G,...x}))}
+
+const KOP=[['onv','Onvoorzien',10],['ak','Algemene kosten',8],['wr','Winst en risico',5],['btw','Btw',21]];
+const kCfg=p=>{const k=p.kosten||(p.kosten={});k.o=k.o||{};k.own=k.own||[];KOP.forEach(([a,,v])=>{if(k[a]===undefined)k[a]=v});return k};
+const KGO=['Fundering','Fundatie','Staalconstructie','Pompsets','Motorset','Zuigzijde','Perszijde','Testleiding','Leidingwerk','Jockeypomp','Koelwater','Brandstof','Uitlaat','Ventilatie','Gebouwschil','Klimaat','Schakelkast','Elektra','Bekabeling','Verbruikers'];
+function kCalc(p){const K=p.kosten||{},rows=[],leeg=[],fout=[];
+ const add=(c,L,store)=>{const seen={};L.forEach(x=>{let k=slug(x.k||x.o);if(seen[k])k+='-'+(++seen[k]);else seen[k]=1;const u=store[k]||{},def={o:String(x.o||''),a:num(x.a),p:NaN},mp=num(x.p);let src=x.src||'richtprijs';
+   if(mp>0)def.p=mp;else{def.p=x.pid?prijs(x.pid,x.s):NaN;if(!(def.p>0)){def.p=prijs('overig');src='ruwe aanname'}else if(x.pid==='overig')src='ruwe aanname'}
+   if(!Number.isFinite(def.a))def.a=1;const own=f=>u[f]!==undefined&&u[f]!=='',a=own('a')?num(u.a):def.a,pr=own('p')?num(u.p):def.p;if(own('p'))src='eigen prijs';
+   rows.push({id:(c?c.id:'proj')+'|'+k,c,k,g:x.g||'Overig',o:own('o')?u.o:def.o,m:x.m||'',e:x.e||'st',r:x.r||'',a:Number.isFinite(a)?a:0,p:Number.isFinite(pr)?pr:0,src,dup:x.dup||'',on:u.on===undefined?!x.dup:!!u.on,ch:['o','a','p'].some(own)})})};
+ (p.calcs||[]).forEach(c=>{const M=MOD[c.type];if(!M||typeof M.kosten!=='function'){if(M&&c.type!=='comp')leeg.push(c);return}
+  try{const L=M.kosten(c,p)||[];if(L.length)add(c,L,c.kost||{});else leeg.push(c)}catch(e){fout.push(c)}});
+ add(null,kProject(p),K.o||{});
+ (K.own||[]).forEach(x=>rows.push({id:'own|'+x.id,own:x,g:x.g||'Overig',o:x.o||'',m:'',e:x.e||'',r:'',a:num(x.a)||0,p:num(x.p)||0,src:x.src||'eigen prijs',dup:'',on:x.on!==false}));
+ rows.forEach(r=>{r.t=r.on?r.a*r.p:0;r.nul=r.on&&!(r.a*r.p>0)});
+ const gs=[];rows.forEach(r=>{let g=gs.find(x=>x.g===r.g);if(!g)gs.push(g={g:r.g,rows:[],sum:0});g.rows.push(r);g.sum+=r.t});
+ const rk=g=>g==='Projectkosten'?999:KGO.includes(g)?KGO.indexOf(g):500;gs.sort((a,b)=>rk(a.g)-rk(b.g));
+ const pc=k=>{const v=num(K[k]);return Number.isFinite(v)?v:K[k]===undefined?KOP.find(x=>x[0]===k)[2]:0};
+ const kost=gs.reduce((s,g)=>s+g.sum,0),onv=kost*pc('onv')/100,ak=(kost+onv)*pc('ak')/100,wr=(kost+onv+ak)*pc('wr')/100,ex=kost+onv+ak+wr,btw=ex*pc('btw')/100;
+ return {rows,gs,leeg,fout,pc,kost,onv,ak,wr,ex,btw,inc:ex+btw,nul:rows.filter(r=>r.nul),ruw:rows.filter(r=>r.on&&r.src==='ruwe aanname'),uit:rows.filter(r=>!r.on)}}
+const eur=v=>'€ '+fx(v,0),nlS=v=>Number.isFinite(v)?String(+v.toFixed(2)).replace('.',','):'';
+const kTot=R=>`<table class="kv ktot"><tr><td>Kostprijs</td><td>${eur(R.kost)}</td></tr>${[['onv','Onvoorzien'],['ak','Algemene kosten'],['wr','Winst en risico']].map(([k,l])=>`<tr><td>${l} (${fx(R.pc(k),R.pc(k)%1?1:0)} %)</td><td>${eur(R[k])}</td></tr>`).join('')}<tr class="kb"><td>Totaal excl. btw</td><td>${eur(R.ex)}</td></tr><tr><td>Btw (${fx(R.pc('btw'),R.pc('btw')%1?1:0)} %)</td><td>${eur(R.btw)}</td></tr><tr class="kb"><td>Totaal incl. btw</td><td>${eur(R.inc)}</td></tr></table>`;
+const kSum=R=>{const mx=Math.max(1,...R.gs.map(g=>g.sum));return `<table class="ksm"><tbody>${R.gs.map((g,i)=>`<tr><td><a href="#" data-kgo="${i}">${esc(g.g)}</a></td><td class="kbar"><i style="width:${g.sum/mx*100}%"></i></td><td>${eur(g.sum)}</td><td>${R.kost?fx(g.sum/R.kost*100,0):0} %</td></tr>`).join('')}</tbody></table>`};
+const kWarn=R=>[R.nul.length?`<p class="note bad"><b>${R.nul.length} ${R.nul.length===1?'regel telt':'regels tellen'} mee voor € 0:</b> ${R.nul.slice(0,6).map(r=>esc(r.o||'zonder omschrijving')).join(', ')}${R.nul.length>6?' …':''}. Vul aantal en prijs in of vink de regel uit.</p>`:'',
+ R.ruw.length?`<p class="note"><b>Ruwe aanname</b> (geen passende richtprijs gevonden): ${R.ruw.slice(0,8).map(r=>esc(r.o)).join(', ')}${R.ruw.length>8?' …':''}. Vul hier zelf een prijs in.</p>`:'',
+ R.uit.length?`<p class="note">${R.uit.length} ${R.uit.length===1?'regel telt':'regels tellen'} niet mee, meestal omdat het onderdeel al in een andere berekening zit. Ze staan er grijs bij met de reden; aanvinken telt ze alsnog mee.</p>`:'',
+ R.leeg.length?`<p class="note">Zonder kostenregels: ${R.leeg.map(c=>`<a href="#c-${c.id}">${esc(c.title)}</a>`).join(', ')}. Vul de berekening aan of voeg zelf een regel toe.</p>`:'',
+ R.fout.length?`<p class="note bad">Kosten konden niet worden bepaald voor: ${R.fout.map(c=>`<a href="#c-${c.id}">${esc(c.title)}</a>`).join(', ')}. Controleer de invoer; deze onderdelen ontbreken in het totaal.</p>`:''].join('');
+const kSrc=r=>r.nul?'<span class="tag bad">€ 0</span>':`<span class="tag${r.src==='ruwe aanname'?' warn':''}">${esc(r.src)}</span>`;
+function kRow(r){const f=(k,v,x='')=>`<input data-kc="${esc(r.id)}" data-kf="${k}" value="${esc(v)}" ${x}>`,sub=[r.m,r.r].filter(Boolean).map(esc).join(' · ');
+ return `<tr data-kr="${esc(r.id)}" class="${r.on?'':'koff'}"><td><input type="checkbox" data-kon="${esc(r.id)}" ${r.on?'checked':''} aria-label="Meetellen: ${esc(r.o)}"></td>
+ <td class="ko">${f('o',r.o,`aria-label="Omschrijving"${r.own?' placeholder="Omschrijving"':''}`)}${sub?`<small>${sub}</small>`:''}${r.dup?`<small class="kd">${esc(r.dup)}</small>`:''}${r.c?`<small><a href="#c-${r.c.id}">${esc(r.c.title)}</a></small>`:''}</td>
+ <td>${f('a',nlS(r.a),`inputmode="decimal" aria-label="Aantal, ${esc(r.o)}"`)}</td><td class="ke">${r.own?f('e',r.e,'aria-label="Eenheid"'):esc(r.e)}</td><td>${f('p',r.own&&!(num(r.own.p)>=0)?'':nlS(r.p),`inputmode="decimal" aria-label="Prijs per eenheid, ${esc(r.o)}"`)}</td><td class="kt">${eur(r.t)}</td><td class="ks">${kSrc(r)}</td>
+ <td>${r.own?`<button class="ib x" data-kdel="${r.own.id}" title="Regel verwijderen" aria-label="Regel verwijderen">×</button>`:`<button class="ib" data-kreset="${esc(r.id)}" title="Terug naar de berekende waarden" aria-label="Terug naar de berekende waarden"${r.ch?'':' hidden'}>↺</button>`}</td></tr>`}
+function pKosten(id){const p=findProj(id||STATE.ctx);
+ if(!p){tabs('kosten');app.innerHTML=`<div class="head"><div><h1>Kosten</h1><p class="hint" style="margin:0;max-width:70ch">Kostencalculatie per project. Kies een project; de gekozen opties uit alle berekeningen staan dan regel voor regel klaar met een richtprijs.</p></div></div><div class="list">${DB.projects.map(x=>{const R=kCalc(x);return `<div class="item"><div><a href="#k-${x.id}">${esc(x.name)}</a><small>${esc(x.nr||'—')} · ${(x.calcs||[]).length} berekeningen</small></div><b>${eur(R.ex)} <small>excl. btw</small></b></div>`}).join('')||'<p class="hint">Nog geen projecten. <a href="#start">Maak eerst een project aan</a>; losse berekeningen hebben geen kostencalculatie.</p>'}</div>`;return}
+ STATE.ctx=p.id;tabs('kosten');const cf=kCfg(p),R=kCalc(p),L=(DB.lib.prijs||[]),cats=[...new Set(L.map(x=>x.g))];
+ app.innerHTML=`<div class="crumb"><a href="#p-${p.id}">${esc(p.name)}</a></div><div class="head"><div><h1>Kosten</h1><p class="hint" style="margin:0;max-width:75ch">Alle gekozen opties uit de berekeningen van dit project, per onderwerp. Prijzen zijn geschatte richtprijzen per eenheid, excl. btw en incl. arbeid. Een eigen aantal of prijs geldt alleen voor dit project; maak het veld leeg om terug te gaan naar de berekende waarde.</p></div><div class="acts"><button class="pri" data-krep="${p.id}">Kostenrapport</button><button data-kcsv="${p.id}">Excel (CSV)</button><a class="btn" href="#bib-prijs">Richtprijzen</a></div></div>
+ <div id="ksom"></div>
+ <div class="half">${sec('Per onderwerp','<div id="kper"></div>')}${sec('Totaal',`<div class="grid">${KOP.map(([k,l])=>`<div class="fl"><label>${l} <span>(%)</span></label><input data-kpc="${k}" inputmode="decimal" value="${esc(nlS(R.pc(k)))}" aria-label="${l} in procent"></div>`).join('')}</div><div id="ktot" style="margin-top:12px"></div>`)}</div>
+ ${R.gs.map((g,i)=>`<section class="card" id="kg-${i}"><div class="head" style="margin-bottom:6px"><h2>${esc(g.g)}</h2><strong class="kgs" data-kg="${esc(g.g)}">${eur(g.sum)}</strong></div><div class="scroll"><table class="kst"><thead><tr><th><span class="vh">Meetellen</span></th><th>Omschrijving</th><th>Aantal</th><th>Eenheid</th><th>Prijs (€)</th><th>Totaal</th><th>Bron</th><th></th></tr></thead><tbody>${g.rows.map(kRow).join('')}</tbody></table></div><button class="sm" data-kadd="${esc(g.g)}" style="margin-top:8px">+ Regel</button></section>`).join('')}
+ ${sec('Regel toevoegen',`<div class="grid"><div class="fl"><label>Onderwerp</label><input id="kng" list="kngl" placeholder="bv. Sanitair"><datalist id="kngl">${[...new Set([...R.gs.map(g=>g.g),...cats])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div><div class="fl w"><label>Uit de richtprijzenlijst</label><select id="knp"><option value="">Lege regel</option>${cats.map(g=>`<optgroup label="${esc(g||'Overig')}">${L.map((x,i)=>x.g===g?`<option value="${i}">${esc(x.name)} · € ${esc(nlS(prN(x.p)))} per ${esc(x.e)}${x.ref?` (bij ${esc(nlS(num(x.ref)))} ${esc(x.m)})`:''}</option>`:'').join('')}</optgroup>`).join('')}</select></div></div><button class="pri" data-knew style="margin-top:12px">Toevoegen</button>`)}
+ <p class="note">De richtprijzen zijn schattingen zonder offerte en bedoeld om geen posten te vergeten. Vervang ze door offerteprijzen voordat je een aanbieding doet. Een richtprijs voor alle projecten wijzigen kan in de <a href="#bib-prijs">bibliotheek</a>; daar geldt de prijs bij de genoemde maat en rekent de app andere maten om met de schaalfactor.</p>`;
+ kLive(p,R)}
+function kLive(p,R=kCalc(p)){const S=$('#ksom');if(!S)return R;S.innerHTML=`<div class="stats" style="margin-bottom:14px">${stat('Kostprijs',eur(R.kost),'',`${R.rows.filter(r=>r.on).length} regels tellen mee`)}${stat('Totaal excl. btw',eur(R.ex),'','incl. onvoorzien en opslagen')}${stat('Totaal incl. btw',eur(R.inc),'')}</div>${kWarn(R)}`;$('#kper').innerHTML=kSum(R);$('#ktot').innerHTML=kTot(R);
+ $$('[data-kg]').forEach(e=>{const g=R.gs.find(x=>x.g===e.dataset.kg);if(g)e.textContent=eur(g.sum)});
+ const M=new Map(R.rows.map(r=>[r.id,r]));$$('[data-kr]').forEach(t=>{const r=M.get(t.dataset.kr);if(!r)return;t.classList.toggle('koff',!r.on);$('.kt',t).textContent=eur(r.t);$('.ks',t).innerHTML=kSrc(r);const b=$('[data-kreset]',t);if(b)b.hidden=!r.ch});return R}
+const kP=()=>{const m=location.hash.match(/^#k-(\w+)$/);return findProj(m?m[1]:STATE.ctx)};
+function kSet(p,id,f,v){const [a,k]=id.split('|');if(a==='own'){const x=kCfg(p).own.find(y=>y.id===k);if(x){x[f]=v;if(f==='p')delete x.src}}
+ else{const c=a==='proj'?null:p.calcs.find(x=>x.id===a);if(a!=='proj'&&!c)return;const S=c?(c.kost=c.kost||{}):kCfg(p).o,u=S[k]=S[k]||{};if(v===undefined||v==='')delete u[f];else u[f]=v;if(!Object.keys(u).length)delete S[k]}
+ p.updated=Date.now();saveSoon()}
+function kRe(){const y=scrollY;route();scrollTo(0,y)}
+function kCsv(p){const R=kCalc(p),q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},n=v=>String(+v.toFixed(2)).replace('.',','),L=[['Onderwerp','Omschrijving','Maat of type','Aantal','Eenheid','Prijs per eenheid','Totaal','Telt mee','Bron','Opmerking'].join(';')];
+ R.gs.forEach(g=>{g.rows.forEach(r=>L.push([q(g.g),q(r.o),q(r.m),n(r.a),q(r.e),n(r.p),n(r.t),r.on?'ja':'nee',q(r.src),q([r.r,r.dup,r.c&&r.c.title].filter(Boolean).join('; '))].join(';')));L.push([q('Subtotaal '+g.g),'','','','','',n(g.sum),'','',''].join(';'))});
+ L.push('');[['Kostprijs',R.kost],['Onvoorzien',R.onv],['Algemene kosten',R.ak],['Winst en risico',R.wr],['Totaal excl. btw',R.ex],['Btw',R.btw],['Totaal incl. btw',R.inc]].forEach(([l,v])=>L.push([l,'','','','','',n(v)].join(';')));
+ dlFile(`kosten-${(p.nr||p.name).replace(/[^\w-]+/g,'_')}.csv`,'\ufeff'+L.join('\r\n'),'text/csv;charset=utf-8')}
+function kRapport(p,no){const R=kCalc(p);return `<section class="rs" id="ch-k"><h2 class="chh"><span class="cno">${no}</span> <span class="ctt">Kostencalculatie</span></h2><p class="chsub">Bedragen in euro, prijs per eenheid excl. btw en incl. arbeid</p>
+ <div class="blk"><h4>Samenvatting</h4><table><tbody>${R.gs.filter(g=>g.sum>0).map(g=>`<tr><td>${esc(g.g)}</td><td>${eur(g.sum)}</td></tr>`).join('')}</tbody></table>${kTot(R)}</div>
+ ${R.gs.map(g=>({...g,rows:g.rows.filter(r=>r.on)})).filter(g=>g.rows.length).map(g=>`<h4>${esc(g.g)}</h4><table><thead><tr><th>Omschrijving</th><th>Aantal</th><th>Eenheid</th><th>Prijs</th><th>Totaal</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td>${esc(r.o)}${r.m?` <small>${esc(r.m)}</small>`:''}</td><td>${nlS(r.a)}</td><td>${esc(r.e)}</td><td>${fx(r.p,r.p%1?2:0)}</td><td>${eur(r.t)}</td></tr>`).join('')}<tr><td colspan="4"><b>Subtotaal</b></td><td><b>${eur(g.sum)}</b></td></tr></tbody></table>`).join('')}
+ <p class="disc">Indicatieve calculatie op basis van geschatte richtprijzen, behalve waar een eigen prijs is ingevuld. Geen offerte.</p></section>`}
+document.addEventListener('input',e=>{const ds=e.target.dataset||{};if(!ds.kc&&!ds.kpc)return;const p=kP();if(!p)return;const v=e.target.value;if(ds.kpc){kCfg(p)[ds.kpc]=v;p.updated=Date.now();saveSoon()}else kSet(p,ds.kc,ds.kf,['a','p'].includes(ds.kf)?intIn(v):v);kLive(p)});
+document.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};
+ if(t.id==='rkost'&&STATE.rep){STATE.rep.kost=t.checked;const y=scrollY;route();scrollTo(0,y);return}
+ const p=(ds.kon||ds.kc)?kP():null;if(!p)return;
+ if(ds.kon){kSet(p,ds.kon,'on',t.checked);kLive(p);return}
+ const r=kCalc(p).rows.find(x=>x.id===ds.kc);if(r&&!r.own&&t.value.trim()==='')t.value=ds.kf==='o'?r.o:nlS(r[ds.kf])});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kreset],[data-kdel],[data-kadd],[data-knew],[data-kcsv],[data-krep],[data-kgo]');if(!t)return;const ds=t.dataset;
+ if(ds.kgo!==undefined){e.preventDefault();const s=$('#kg-'+ds.kgo);if(s)scrollTo(0,s.getBoundingClientRect().top+scrollY-($('.top').offsetHeight||0)-10);return}
+ const p=kP();if(!p)return;
+ if(ds.kcsv){kCsv(p);return}
+ if(ds.krep){STATE.rep={id:p.id,co:companyOf(p).id,title:'Kostencalculatie',sel:[],gloss:false,kost:true};go('r-p-'+p.id);return}
+ if(ds.kreset){['o','a','p'].forEach(f=>kSet(p,ds.kreset,f,''));kRe();return}
+ if(ds.kdel){const K=kCfg(p);K.own=K.own.filter(x=>x.id!==ds.kdel);p.updated=Date.now();saveSoon();kRe();return}
+ const x={id:uid(),g:'Overig',o:'',a:1,e:'st',p:''};
+ if(ds.kadd!==undefined)x.g=ds.kadd;else{const i=$('#knp').value,P=i===''?null:DB.lib.prijs[+i];if(P)Object.assign(x,{g:P.g||'Overig',o:P.name+(P.ref?` (${nlS(num(P.ref))} ${P.m})`:''),e:P.e,p:prN(P.p),src:'richtprijs'});x.g=$('#kng').value.trim()||x.g}
+ kCfg(p).own.push(x);p.updated=Date.now();saveSoon();kRe();const f=$(`[data-kc="own|${x.id}"][data-kf="${x.o?'a':'o'}"]`);if(f)f.focus()});
+document.head.insertAdjacentHTML('beforeend',`<style>.kst th:nth-child(2),.kst td:nth-child(2){text-align:left}.kst td{padding:4px;vertical-align:top}.kst input:not([type=checkbox]){padding:6px;text-align:right;min-width:84px}.kst input[data-kf=e]{min-width:60px;text-align:left}.kst input[data-kf=o]{text-align:left;min-width:220px}.kst input[type=checkbox]{width:20px;height:20px;margin:8px 4px}.kst .ko{width:46%}.kst small{display:block;font-size:12.5px;color:var(--mut);padding-left:7px;line-height:1.35}.kst small.kd{color:var(--warn)}.kst .kt,.kst .ke,.kst .ks{padding-top:11px;white-space:nowrap}.kst .kt{font-weight:600}.kst .ke{text-align:left}.kst th:nth-child(4){text-align:left}.kst .koff .kt,.kst .koff input:not([type=checkbox]){opacity:.5}.kst .tag.bad{color:var(--bad);border-color:var(--bad)}.kst .tag.warn{color:var(--warn);border-color:var(--warn)}.note.bad{border-left-color:var(--bad)}
+.kgs{font-size:20px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ksm .kbar{width:36%;text-align:left}.ksm .kbar i{display:block;height:10px;border-radius:3px;background:var(--s1);min-width:1px}.ksm td{white-space:nowrap}.ksm td:first-child{white-space:normal}.ktot tr.kb td{font-weight:800;border-top:2px solid var(--line)}.kst a,.ksm a{color:var(--s1)}.kst .ib[hidden]{display:inline-flex;visibility:hidden}@media(max-width:700px){.ksm .kbar{display:none}.kst thead{display:none}.kst,.kst tbody{display:block}.kst tr{display:grid;grid-template-columns:32px minmax(0,1fr) auto minmax(0,1.2fr) 42px;gap:4px 6px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.kst td{border:0;padding:0}.kst td:nth-child(1){grid-area:1/1}.kst td.ko{grid-area:1/2/2/5;width:auto}.kst td:nth-child(3){grid-area:2/2}.kst td.ke{grid-area:2/3}.kst td:nth-child(5){grid-area:2/4}.kst td.kt{grid-area:3/4}.kst td.ks{grid-area:3/2/4/4;text-align:left}.kst td:nth-child(8){grid-area:1/5;align-self:start}.kst td.kt,.kst td.ke,.kst td.ks{padding-top:0}.kst input:not([type=checkbox]),.kst input[data-kf=o]{min-width:0}.kst input[data-kf=e]{width:58px;min-width:0}}@media(max-width:520px){nav.tabs>a,nav.tabs button.ddb{padding:10px 6px;font-size:13.5px;gap:3px}}input[data-lf^="prijs."][data-lf$=".name"]{min-width:260px!important}</style>`);
+
 /* ================= PAGINA'S ================= */
 const app=$('#app');
 const CARET='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
@@ -1756,7 +2020,7 @@ function ddPlace(b){const nv=$('#tabs'),p=$('#'+b.getAttribute('aria-controls'))
 function tabs(active){TABON=active||'';const G=NAVG();
  const inG=g=>g.groups.some(([,L])=>L.some(x=>x[0]===active)),curName=g=>{for(const [,L] of g.groups)for(const x of L)if(x[0]===active)return x[1];return ''};
  const nv=$('#tabs');
- nv.innerHTML=`<a href="#start" class="tst${active==='start'?' on':''}">Start</a><a href="#projecten" class="${active==='projecten'?'on':''}">Projecten</a>`+G.map(g=>{const on=inG(g),n=g.groups.reduce((s,[,L])=>s+L.length,0);
+ nv.innerHTML=`<a href="#start" class="tst${active==='start'?' on':''}">Start</a><a href="#projecten" class="${active==='projecten'?'on':''}">Projecten</a><a href="#kosten" class="${active==='kosten'?'on':''}">Kosten</a>`+G.map(g=>{const on=inG(g),n=g.groups.reduce((s,[,L])=>s+L.length,0);
   return `<button type="button" class="ddb${on?' on':''}" aria-expanded="false" aria-controls="dd-${g.id}" data-dd>${g.t}${on?`<span class="cur">${esc(curName(g))}</span>`:''}${CARET}</button><div class="ddp" id="dd-${g.id}" data-w="${n>4?'wide':''}" hidden>${g.groups.map(([h,L])=>`<div><h4>${esc(h)}</h4>${L.map(x=>`<a class="ddi${x[0]===active?' on':''}" href="#${x[0]}"${x[0]===active?' aria-current="page"':''}><b>${esc(x[1])}</b><small>${esc(x[2]||'')}</small></a>`).join('')}</div>`).join('')}</div>`}).join('');
  if(!nv._dd){nv._dd=1;
   nv.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(b){e.stopPropagation();const open=b.getAttribute('aria-expanded')!=='true';ddClose(b);b.setAttribute('aria-expanded',String(open));const p=$('#'+b.getAttribute('aria-controls'));p.hidden=!open;if(open){ddPlace(b);const f=$('.ddi.on',p)||$('.ddi',p);if(e.detail===0&&f)f.focus()}return}
@@ -1783,7 +2047,7 @@ function pProjects(){tabs('projecten');app.innerHTML=`<div class="head"><h1>Proj
 
 function pProject(id){const p=findProj(id);if(!p)return notFound();STATE.ctx=p.id;tabs('projecten');
  const outs=[];(p.calcs||[]).forEach(c=>{let o={};try{o=MOD[c.type].outputs(c)}catch(e){}Object.entries(o).forEach(([k,v])=>outs.push({c,k,...v}))});
- app.innerHTML=`<div class="crumb"><a href="#projecten">Projecten</a></div><div class="head"><input class="ttl" data-pf="name" value="${esc(p.name)}" aria-label="Projectnaam"><div class="acts"><button class="pri" data-go="r-p-${p.id}">Projectrapport</button><button data-exp="${p.id}">Exporteren</button><button data-arm="delproj:${p.id}">Project verwijderen</button></div></div>
+ app.innerHTML=`<div class="crumb"><a href="#projecten">Projecten</a></div><div class="head"><input class="ttl" data-pf="name" value="${esc(p.name)}" aria-label="Projectnaam"><div class="acts"><button class="pri" data-go="r-p-${p.id}">Projectrapport</button><button data-go="k-${p.id}">Kosten</button><button data-exp="${p.id}">Exporteren</button><button data-arm="delproj:${p.id}">Project verwijderen</button></div></div>
  ${sec('Projectgegevens',`<div class="grid">${[['nr','Projectnummer'],['klant','Klant'],['loc','Locatie'],['engineer','Engineer']].map(([k,l])=>`<div class="fl"><label>${l}</label><input data-pf="${k}" value="${esc(p[k]||'')}"></div>`).join('')}<div class="fl"><label>Rapporteren namens</label><select data-pf="company">${coOpts(companyOf(p).id)}</select></div><div class="fl w"><label>Omschrijving</label><textarea data-pf="desc" rows="2">${esc(p.desc||'')}</textarea></div></div>`)}
  ${sec('Berekeningen',`<div class="list">${(p.calcs||[]).map(c=>calcItem(c,p)).join('')||'<p class="hint">Nog geen berekeningen.</p>'}</div><h3 style="margin-top:16px">Nieuwe berekening</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${TYPES.map(t=>`<button data-new="${t}">+ ${MOD[t].short}</button>`).join('')}</div>`)}
  ${sec('Gedeelde waarden',`<p class="hint" style="margin-top:0">Deze uitkomsten kun je in elke berekening van dit project koppelen met de knop ${ICON.link} naast een invoerveld. Gekoppelde velden rekenen automatisch mee.</p><div class="scroll"><table><thead><tr><th>Berekening</th><th>Grootheid</th><th>Waarde</th><th>Eenheid</th></tr></thead><tbody>${outs.map(o=>`<tr><td><a href="#c-${o.c.id}">${esc(o.c.title)}</a></td><td style="text-align:left">${esc(o.l)}</td><td>${fx(o.v)}</td><td style="text-align:left">${esc(o.u)}</td></tr>`).join('')}</tbody></table></div>`)}`}
@@ -1826,14 +2090,15 @@ function pReport(kind,id){let p,calcs,title;if(kind==='p'){p=findProj(id);if(!p)
  SHEETMETA={co,p,date:today};USEDREF=new Set();const chap=use.map((c,i)=>{const seen=R.gloss?new Set():null;let b;try{b=eliBox(c,c.ex||{},seen)+MOD[c.type].report(c,c.ex||{})}catch(e){b=`<p class="note bad">Kon deze berekening niet weergeven: ${esc(e.message)}</p>`}return `<section class="rs" id="ch-${i+1}"><h2 class="chh"><span class="cno">${i+1}</span> <span class="ctt">${esc(c.title)}</span></h2><p class="chsub">${esc(MOD[c.type].name)}</p>${b}</section>`}).join('');
  const refs=[...USEDREF].filter(k=>REF[k]).map(k=>REF[k]);USEDREF=null;const kinds=['Normeis','Rekenmethode','Richtwaarde','Fabrikantgegeven','Eigen eis','Aanname','Niet getoetst'];refs.sort((a,b)=>kinds.indexOf(a.k)-kinds.indexOf(b.k)||a.c.localeCompare(b.c));const bl=R.gloss?'B':'A';
  const bijB=refs.length?`<section class="rs" id="ch-b"><h2 class="chh"><span class="cno">Bijlage ${bl}</span> <span class="ctt">Normen en uitgangspunten</span></h2><p class="chsub">Grondslag van alle toetsen in dit rapport</p><p>Per toets is aangegeven waarop de grenswaarde berust. <b>Normeis</b>: eis uit de genoemde norm. <b>Rekenmethode</b>: toegepaste berekeningswijze. <b>Richtwaarde</b>: gangbare ontwerpwaarde zonder normstatus. <b>Fabrikantgegeven</b> en <b>Eigen eis</b>: opgave van fabrikant of opdrachtgever. <b>Aanname</b>: uitgangspunt dat nog bevestigd moet worden. <b>Niet getoetst</b>: valt buiten deze berekening. Artikelnummers volgen de vermelde editie; controleer bij een andere editie de nummering.</p><table class="kv">${refs.map(r=>`<tr><td style="width:36%;text-align:left"><b style="color:#191919">${esc(r.c)}</b><br><small class="rk rk-${esc(r.k.split(' ')[0].toLowerCase())}">${esc(r.k)}</small></td><td style="text-align:left;font-weight:400">${esc(r.t)}</td></tr>`).join('')}</table></section>`:'';
- const toc=[...use.map((c,i)=>[`ch-${i+1}`,`${i+1}`,c.title]),...(R.gloss?[['ch-a','Bijlage A','Begrippen']]:[]),...(refs.length?[['ch-b',`Bijlage ${bl}`,'Normen en uitgangspunten']]:[])];
+ const kR=kind==='p'&&R.kost?kRapport(p,use.length+1):'';
+ const toc=[...use.map((c,i)=>[`ch-${i+1}`,`${i+1}`,c.title]),...(kR?[['ch-k',`${use.length+1}`,'Kostencalculatie']]:[]),...(R.gloss?[['ch-a','Bijlage A','Begrippen']]:[]),...(refs.length?[['ch-b',`Bijlage ${bl}`,'Normen en uitgangspunten']]:[])];
  const doc=`<section class="cover"><header class="ph"><div>${logo?`<img src="${esc(co.logo)}" alt="Logo ${esc(co.naam)}">`:`<div class="cn">${esc(co.naam)}</div>`}</div><div class="ci">${logo?`<div class="cn">${esc(co.naam)}</div>`:''}${[co.adres,co.plaats,co.land].filter(Boolean).map(esc).join('<br>')}${contact?'<br>'+contact:''}${reg?'<br>'+reg:''}</div></header>
   <h1 class="dt">${esc(R.title)}</h1><p class="ds">${esc(p?p.name:'Losse berekening')}</p>
   ${kv([['Project',esc(p?p.name:'Losse berekening')],['Projectnummer',esc(p&&p.nr||'—')],['Opdrachtgever',esc(p&&p.klant||'—')],['Locatie',esc(p&&p.loc||'—')],['Opgesteld door',esc(eng||'—')],['Datum',today]])}${p&&p.desc?`<p>${esc(p.desc)}</p>`:''}
   <h3 class="toch">Inhoud</h3><ol class="toc">${toc.map(t=>`<li><span class="tn">${esc(t[1])}</span><a href="#${t[0]}">${esc(t[2])}</a><a class="tp" href="#${t[0]}"></a></li>`).join('')}</ol>
-  <p class="disc">Velden gemarkeerd met * zijn gekoppeld aan een andere berekening in dit project. De berekeningen zijn ondersteunend en indicatief; zij vervangen geen toetsing door een bevoegd constructeur of installateur, noch de goedkeuring van verzekeraar en fabrikant. Per hoofdstuk staat een toetsingskader met de grondslag van elke grenswaarde; bijlage ${refs.length?bl:''} geeft het overzicht van alle normen en uitgangspunten.${R.gloss?' Begrippen die in de toelichting voorkomen zijn genummerd opgenomen in bijlage A; de nummers staan als voetnoot onderaan de pagina.':''}</p>
+  <p class="disc">${use.length?'':'Dit rapport bevat alleen de kostencalculatie. '}Velden gemarkeerd met * zijn gekoppeld aan een andere berekening in dit project. De berekeningen zijn ondersteunend en indicatief; zij vervangen geen toetsing door een bevoegd constructeur of installateur, noch de goedkeuring van verzekeraar en fabrikant. Per hoofdstuk staat een toetsingskader met de grondslag van elke grenswaarde; bijlage ${refs.length?bl:''} geeft het overzicht van alle normen en uitgangspunten.${R.gloss?' Begrippen die in de toelichting voorkomen zijn genummerd opgenomen in bijlage A; de nummers staan als voetnoot onderaan de pagina.':''}</p>
   <div class="sig"><div>Opgesteld: ${esc(eng)}<br><small>datum / paraaf</small></div><div>Gecontroleerd:<br><small>datum / paraaf</small></div></div></section>
-  ${chap}${R.gloss?`<section class="rs" id="ch-a"><h2 class="chh"><span class="cno">Bijlage A</span> <span class="ctt">Begrippen</span></h2><p class="chsub">Termen en definities, genummerd volgens de opbouw van NEN-ISO 10241-1</p><dl class="gl">${GLOSS.map(g=>`<div><dt>${g.n}</dt><dd><b>${esc(g.t)}</b><br>${esc(g.d)}</dd></div>`).join('')}</dl></section>`:''}${bijB}`;
+  ${chap}${kR}${R.gloss?`<section class="rs" id="ch-a"><h2 class="chh"><span class="cno">Bijlage A</span> <span class="ctt">Begrippen</span></h2><p class="chsub">Termen en definities, genummerd volgens de opbouw van NEN-ISO 10241-1</p><dl class="gl">${GLOSS.map(g=>`<div><dt>${g.n}</dt><dd><b>${esc(g.t)}</b><br>${esc(g.d)}</dd></div>`).join('')}</dl></section>`:''}${bijB}`;
  const pcss=`@page{size:A4;margin:24mm 16mm 22mm 16mm;@top-left{content:${cssStr(co.naam)};font:8.5pt Archivo,sans-serif;color:#5d6470;vertical-align:bottom;padding-bottom:3mm;border-bottom:.5pt solid #dfe2e6}@top-right{content:string(chap);font:8.5pt Archivo,sans-serif;color:#5d6470;vertical-align:bottom;padding-bottom:3mm;border-bottom:.5pt solid #dfe2e6}@bottom-left{content:${cssStr((co.voet||co.naam)+' · '+R.title+' · '+today)};font:8pt Archivo,sans-serif;color:#5d6470}@bottom-right{content:"Pagina " counter(page) " van " counter(pages);font:8pt Archivo,sans-serif;color:#5d6470}@footnote{border-top:.5pt solid #b8bec7;padding-top:2mm;margin-top:3mm}}
  @page:first{@top-left{content:none;border:0}@top-right{content:none;border:0}}
  @page sheet{size:A4 landscape;margin:8mm;@top-left{content:none;border:0}@top-right{content:none;border:0}@bottom-left{content:none}@bottom-right{content:none}@footnote{border:0}}
@@ -1844,6 +2109,7 @@ function pReport(kind,id){let p,calcs,title;if(kind==='p'){p=findProj(id);if(!p)
  .fn::footnote-call{content:none}.fn::footnote-marker{content:none}.ref{display:inline!important;font-size:65%;vertical-align:super;line-height:0;color:${acc};font-weight:700;margin-left:1px}`;
  app.innerHTML=`<div class="noprint"><div class="crumb"><a href="#${kind==='p'?'p-'+id:'c-'+id}">← Terug</a></div><div class="head"><h1>Rapport</h1><div class="acts"><button class="pri" id="print">Print / PDF</button></div></div>
  ${sec('Opties',`<div class="grid"><div class="fl"><label>Namens bedrijf</label><select id="rco">${coOpts(co.id)}</select></div><div class="fl"><label>Titel</label><input id="rti" value="${esc(R.title)}"></div></div>${calcs.length>1?`<h3 style="margin-top:12px">Hoofdstukken</h3><div style="display:flex;gap:6px 18px;flex-wrap:wrap">${calcs.map(c=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-rsel="${c.id}" ${R.sel.includes(c.id)?'checked':''} style="width:auto"> ${esc(c.title)}</label>`).join('')}</div>`:''}
+ ${kind==='p'?`<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="rkost" ${R.kost?'checked':''} style="width:auto"> Kostencalculatie opnemen als hoofdstuk (met opslagen)</label>`:''}
  <h3 style="margin-top:16px">Toelichting voor niet-technische lezers</h3><p class="hint" style="margin-top:0">Optioneel per hoofdstuk: een beknopte toelichting in begrijpelijke taal, met de uitkomsten van de berekening. Wordt als gemarkeerd kader boven het technische deel geplaatst.</p><div class="elisel">${use.map(c=>{const L=ELI[c.type]||[],sel=c.ex||{};return `<fieldset><legend>${esc(c.title)}</legend>${L.map(([k,t])=>`<label><input type="checkbox" data-ex="${c.id}:${k}" ${sel[k]?'checked':''}> ${esc(t)}</label>`).join('')}<div class="exb"><button class="sm" data-exall="${c.id}:1">Alles</button><button class="sm" data-exall="${c.id}:0">Niets</button></div></fieldset>`}).join('')}</div>
  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="rgl" ${R.gloss?'checked':''} style="width:auto"> Bijlage A: genummerde begrippenlijst, met verwijzingen als voetnoot onderaan de pagina</label><p class="hint">Printen werkt als je de pagina los opent (of via GitHub Pages); kies in het printvenster “Opslaan als PDF” en zet kop- en voetteksten van de browser uit.</p>`)}<p class="hint" id="pstat">Pagina’s opbouwen…</p></div>
  <div id="pages" class="rp" style="--acc:${acc}"></div>`;
@@ -2121,7 +2387,7 @@ function pGids(sid){tabs('gids');
 /* ================= ROUTER ================= */
 function route(){const h=location.hash.slice(1)||'start';try{killPaged()}catch(e){}CUR=null;closePop();let m;
  if(h==='start')pStart();else if(h==='projecten')pProjects();else if(m=h.match(/^p-(\w+)$/))pProject(m[1]);else if(m=h.match(/^m-(\w+)$/))pModule(m[1]);else if(m=h.match(/^c-(\w+)$/))pCalc(m[1]);
- else if(m=h.match(/^bib-?(\w*)$/))pLib(m[1]);else if(h==='bedrijven')pCompanies();else if(h==='sync')pSync();else if(m=h.match(/^keuzes-?(\w*)$/))pKeuzes(m[1]);else if(m=h.match(/^gids-?(\w*)$/))pGids(m[1]);else if(m=h.match(/^r-(p|c)-(\w+)$/))pReport(m[1],m[2]);else pStart();
+ else if(m=h.match(/^bib-?(\w*)$/))pLib(m[1]);else if(h==='kosten')pKosten();else if(m=h.match(/^k-(\w+)$/))pKosten(m[1]);else if(h==='bedrijven')pCompanies();else if(h==='sync')pSync();else if(m=h.match(/^keuzes-?(\w*)$/))pKeuzes(m[1]);else if(m=h.match(/^gids-?(\w*)$/))pGids(m[1]);else if(m=h.match(/^r-(p|c)-(\w+)$/))pReport(m[1],m[2]);else pStart();
  tabs(TABON);}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
@@ -2419,7 +2685,7 @@ function armed(btn,key){if(btn.dataset.on&&Date.now()-btn.dataset.on<4000){delet
 function doArm(key){const [a,id]=key.split(':');
  if(a==='delcalc')delCalc(id);
  else if(a==='delproj'){DB.projects=DB.projects.filter(p=>p.id!==id);(DB.tomb=DB.tomb||[]).push(id);if(STATE.ctx===id)STATE.ctx='';save();toast('Project verwijderd.');go('projecten')}
- else if(a==='lreset'){const b=LIBDEF[id].b(),have=new Set(DB.lib[id].map(x=>x.name));b.forEach(x=>{const i=DB.lib[id].findIndex(y=>y.name===x.name);if(i>=0)DB.lib[id][i]=x;else DB.lib[id].push(x)});LIBV++;save();toast('Standaardwaarden hersteld; eigen regels zijn behouden.');route()}
+ else if(a==='lreset'){const b=LIBDEF[id].b(),have=new Set(DB.lib[id].map(x=>x.name));b.forEach(x=>{const i=DB.lib[id].findIndex(y=>x.id&&y.id?y.id===x.id:y.name===x.name);if(i>=0)DB.lib[id][i]=x;else DB.lib[id].push(x)});LIBV++;save();toast('Standaardwaarden hersteld; eigen regels zijn behouden.');route()}
  else if(a==='cdel'){DB.companies=DB.companies.filter(c=>c.id!==id);if(DB.settings.company===id)DB.settings.company=DB.companies[0].id;save();route()}
  else if(a==='restore'&&STATE.pending){DB=STATE.pending;STATE.pending=null;Object.keys(LIBDEF).forEach(k=>{if(!Array.isArray(DB.lib[k]))DB.lib[k]=LIBDEF[k].b()});save();toast('Back-up geladen.');go('projecten')}}
 
@@ -2481,7 +2747,7 @@ document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
  if(ds.scope&&CUR){const d=CUR.c.data;d.scope=d.scope||{};d.scope[ds.scope]=t.checked;touch();const y=scrollY;renderCalcBody();scrollTo(0,y);return}
  if(ds.f&&CUR&&t.tagName==='SELECT'){setP(CUR.c.data,ds.f,t.value);touch();if(t.hasAttribute('data-rr'))renderCalcBody();else CUR.mod.update(CUR.el,CUR.c);return}
  if(ds.pf&&t.tagName==='SELECT'){const p=findProj(STATE.ctx);if(p){p[ds.pf]=t.value;save()}return}
- if(t.id==='ctx'){STATE.ctx=t.value;const h=location.hash.slice(1);if(/^m-/.test(h))route();else go(t.value?'p-'+t.value:'start');return}
+ if(t.id==='ctx'){STATE.ctx=t.value;const h=location.hash.slice(1);if(/^m-/.test(h))route();else if(/^(kosten$|k-)/.test(h))go(t.value?'k-'+t.value:'kosten');else go(t.value?'p-'+t.value:'start');return}
  if(ds.move!==undefined&&CUR&&t.value){const f=findCalc(CUR.c.id),from=f.p?f.p.calcs:DB.scratch;from.splice(from.indexOf(f.c),1);if(t.value==='-'){f.c.data._links={};DB.scratch.push(f.c)}else{const p=findProj(t.value);if(f.p&&f.p.id!==p.id)f.c.data._links={};p.calcs.push(f.c);p.updated=Date.now()}f.c.updated=Date.now();save();toast('Verplaatst.');route();return}
  if(ds.cdef){DB.settings.company=ds.cdef;save();return}
  if(ds.logo){const fl=t.files[0];if(!fl)return;if(fl.size>1500000){toast('Logo is groter dan 1,5 MB; kies een kleiner bestand.');return}const rd=new FileReader();rd.onload=()=>{const co=DB.companies.find(x=>x.id===ds.logo);co.logo=rd.result;save();route()};rd.readAsDataURL(fl);return}
